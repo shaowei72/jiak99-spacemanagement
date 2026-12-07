@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from engine.rules import TicketType
 from graph.fake import FakeGateway
-from graph.format import BookingInfo, booking_event, kept_text, visible_state
+from graph.format import BookingInfo, booking_event, events_match, kept_text, visible_state
 from graph.gateway import EventNotFound, GraphGateway
 from graph.model import CalendarEvent
 from graph.real import GraphCalendar, GraphSettings
@@ -239,7 +239,7 @@ def sync_booking(
         return  # changed in Outlook since the app wrote it: the sweep decides
 
     wanted = wanted_event(booking, existing)
-    if wanted != existing:
+    if not events_match(wanted, existing):
         gateway.update_event(wanted)
     booking.outlook_seen = visible_state(wanted)
 

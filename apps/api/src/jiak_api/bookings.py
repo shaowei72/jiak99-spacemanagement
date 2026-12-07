@@ -15,6 +15,7 @@ from engine import Enquiry, EnquiryResult, check_enquiry
 from engine.evaluate import group_sizes
 from engine.rules import TicketType
 from engine.text import format_time
+from graph.richtext import clean_notes
 from jiak_api import audit, models
 from jiak_api.clock import Now
 from jiak_api.db import Database
@@ -114,7 +115,7 @@ def create_booking(
             adults=enquiry.adults,
             children=enquiry.children,
             status="confirmed",
-            notes=notes,
+            notes=clean_notes(notes),
             created_by=actor,
             outlook_event_id=outlook_event_id,
         )
@@ -174,7 +175,7 @@ def edit_booking(
             move_booking(booking, wanted)
 
         if changes.notes is not None:
-            booking.notes = changes.notes
+            booking.notes = clean_notes(changes.notes)
         if changes.customer is not None:
             booking.customer.name = changes.customer.name
             booking.customer.phone = changes.customer.phone

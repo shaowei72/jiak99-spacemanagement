@@ -135,6 +135,29 @@ def test_edit_moves_the_booking(client: TestClient) -> None:
     assert "Booking changed." in client.get(response.headers["location"]).text
 
 
+def test_rows_pasted_from_excel_into_notes_show_as_a_table(client: TestClient) -> None:
+    booking = book(client, "10:00", "Tan family")
+    # What the Notes box sends after pasting Excel cells; the top-left cell is empty.
+    pasted = "\tMon\tTue\r\nLunch\t10\t<b>12</b>\r\n"
+    form = edit_form(notes=pasted)
+    response = client.post(f"/bookings/{booking['id']}/edit", data=form, follow_redirects=False)
+    assert response.status_code == 303
+    saved = client.get(f"/api/bookings/{booking['id']}").json()
+    assert saved["notes"] == "\tMon\tTue\nLunch\t10\t<b>12</b>"  # the leading tab is kept
+
+    page = client.get(f"/bookings/{booking['id']}").text
+    assert page.count("<tr>") == 2
+    assert ">Mon</td>" in page
+    assert "&lt;b&gt;12&lt;/b&gt;" in page  # what was pasted is shown, never run as HTML
+    assert "<b>12</b>" not in page
+
+
+def test_notes_on_several_lines_keep_their_line_breaks(client: TestClient) -> None:
+    booking = book(client, "10:00", "Tan family")
+    client.post(f"/bookings/{booking['id']}/edit", data=edit_form(notes="Halal set\r\nNo pork"))
+    assert "Notes: Halal set<br>No pork" in client.get(f"/bookings/{booking['id']}").text
+
+
 def test_edit_that_doesnt_fit_changes_nothing_and_offers_alternatives(
     client: TestClient,
 ) -> None:

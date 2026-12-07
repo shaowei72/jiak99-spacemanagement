@@ -23,7 +23,7 @@
     {{ booking.customer.phone or "" }}{% if booking.customer.phone and booking.customer.email %} · {% endif %}{{ booking.customer.email or "" }}
   </p>
   {% endif %}
-  {% if booking.notes %}<p class="detail">Notes: {{ booking.notes }}</p>{% endif %}
+  {% if booking.notes %}<div class="detail notes">Notes: {{ booking.notes | notes_html }}</div>{% endif %}
   <p class="detail">Ref {{ booking.id }} · by {{ booking.created_by }}</p>
   {% if can_change or can_no_show %}
   <div class="buttons actions">

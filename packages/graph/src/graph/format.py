@@ -6,14 +6,17 @@ Subject: 'PHE+CT · Tan family · 18 pax · ABDC · 11:00–14:00'
 Body:    a fixed layout, so staff always find things in the same place. Empty parts are left out.
          A note from the app (e.g. why an Outlook change wasn't made) goes on top. An event the app
          took over keeps its old text below a divider line; the app never changes that part.
+         Notes with several lines or rows pasted from Excel start on the line below 'Notes:'.
+         The body is plain text here; the real gateway sends it to Outlook as HTML (`richtext`).
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from engine.rules import TICKET_MINUTES, TICKET_NAMES, TICKET_SHORT_NAMES, TicketType
 from engine.text import format_time
 from graph.model import CATEGORY_CONFLICT, CalendarEvent
+from graph.richtext import clean_notes, is_table_row, same_text
 from graph.template import ticket_from_words
 
 DIVIDER = "── Before the app ──"
@@ -100,8 +103,11 @@ def booking_body(info: BookingInfo) -> str:
     people_line += f"   Times: {times_text(info)}"
     lines.append(people_line)
 
-    if info.notes.strip():
-        lines.append(f"Notes: {info.notes.strip()}")
+    notes = clean_notes(info.notes)
+    if "\n" in notes or is_table_row(notes):
+        lines.append(f"Notes:\n{notes}")  # several lines or pasted rows: start below the label
+    elif notes:
+        lines.append(f"Notes: {notes}")
     return "\n".join(lines)
 
 
@@ -170,6 +176,15 @@ def compose_body(app_part: str, kept: str | None) -> str:
 
 
 # --- reading what people changed in Outlook ---------------------------------------------------
+
+
+def events_match(first: CalendarEvent, second: CalendarEvent) -> bool:
+    """True if the two events show the same thing. Bodies are compared without their spacing:
+    the app writes bodies as HTML and Outlook gives them back as text with its own line breaks,
+    which must not make the app rewrite an event that hasn't changed."""
+    if replace(first, body="") != replace(second, body=""):
+        return False
+    return same_text(first.body, second.body)
 
 
 def visible_state(event: CalendarEvent) -> str:

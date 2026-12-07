@@ -98,6 +98,19 @@ def test_syncing_again_changes_nothing(
     assert calendar.calls == []
 
 
+def test_pasted_rows_go_to_outlook_and_spacing_alone_is_no_change(
+    app_client: TestClient, calendar: FakeGateway, database: Database
+) -> None:
+    book(app_client, notes="\tMon\tTue\r\nLunch\t10\t12\r\n")
+    event = only_event(calendar)
+    assert event.body.endswith("\nNotes:\n\tMon\tTue\nLunch\t10\t12")
+    # Outlook gives the HTML body back as text with its own spacing: not a reason to rewrite.
+    calendar.events[event.id] = replace(event, body=event.body.replace("\t", "  ") + "\r\n")
+    calendar.calls.clear()
+    sync_dates(database, calendar, [DATE])
+    assert calendar.calls == []
+
+
 def test_split_group_lists_both_routes(app_client: TestClient, calendar: FakeGateway) -> None:
     book(app_client, type="PREMIUM", adults=40, children=0, customer={"name": "Lee wedding"})
     app_client.post(f"/api/days/{DATE}/lock")

@@ -14,15 +14,23 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from engine.dates import add_days
+from graph.format import compose_body, split_body
 from graph.gateway import EventNotFound, GraphGateway
 from graph.model import CalendarEvent
 from graph.real import GraphError
+from graph.richtext import same_text
 from jiak_api.clock import singapore_now
 from jiak_api.config import load_config
 from jiak_api.outlook_sync import make_gateway
 
 TEST_SUBJECT = "Jiak99 connection test (delete me)"
 TEST_BOOKING_ID = "connection-test"
+# A body like a booking's: a small table, as if pasted from Excel, and text kept below the divider.
+TEST_BODY = (
+    "Written by uv run outlook-check --write-test. Safe to delete.\n"
+    "Notes:\nMenu\tPax\nHalal set\t2\nVegetarian\t1"
+)
+TEST_KEPT = "Text from before the app, kept as it was."
 
 
 class Steps:
@@ -42,13 +50,17 @@ class Steps:
 
 
 def same_event(found: CalendarEvent, written: CalendarEvent) -> str:
-    """'' if `found` shows what was written, else what differs."""
+    """'' if `found` shows what was written, else what differs. The body is compared without its
+    spacing: it is written as HTML and Outlook gives it back as text with its own line breaks."""
     differences = []
     for name in ("date", "start", "end", "subject", "body", "booking_id"):
-        if getattr(found, name) != getattr(written, name):
-            differences.append(
-                f"{name} {getattr(found, name)!r} (wrote {getattr(written, name)!r})"
-            )
+        found_value, written_value = getattr(found, name), getattr(written, name)
+        if name == "body":
+            same = same_text(found_value, written_value)
+        else:
+            same = found_value == written_value
+        if not same:
+            differences.append(f"{name} {found_value!r} (wrote {written_value!r})")
     return "; ".join(differences)
 
 
@@ -60,7 +72,7 @@ def write_test(calendar: GraphGateway, date: str, steps: Steps) -> None:
         start=7 * 60,
         end=7 * 60 + 30,
         subject=TEST_SUBJECT,
-        body="Written by uv run outlook-check --write-test. Safe to delete.",
+        body=compose_body(TEST_BODY, TEST_KEPT),
         booking_id=TEST_BOOKING_ID,
     )
     created = calendar.create_event(event)
@@ -69,6 +81,12 @@ def write_test(calendar: GraphGateway, date: str, steps: Steps) -> None:
 
         found = calendar.get_event(created.id)
         steps.check("read it back", not same_event(found, event), same_event(found, event))
+        _app_part, below = split_body(found.body)
+        steps.check(
+            "the text below the divider comes back unchanged (body written as HTML)",
+            below is not None and same_text(below, TEST_KEPT),
+            f"read back {below!r}",
+        )
 
         listed = [e for e in calendar.list_events(date, date) if e.id == created.id]
         steps.check(
