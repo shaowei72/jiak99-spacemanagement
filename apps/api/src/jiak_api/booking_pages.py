@@ -233,7 +233,7 @@ def save_booking_edit(
         "phone": phone.strip(),
         "email": email.strip(),
         "company": company.strip(),
-        "notes": notes.strip(),
+        "notes": notes,  # cleaned when saved: a leading tab is a pasted empty cell
     }
     enquiry, errors = form_errors(form)
     errors.extend(customer_errors(form))

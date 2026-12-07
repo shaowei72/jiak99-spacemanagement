@@ -19,6 +19,7 @@ from graph.real import (
     graph_time,
     read_graph_time,
 )
+from graph.richtext import body_html
 
 SETTINGS = GraphSettings(
     tenant_id="tenant-1", client_id="client-1", client_secret="s3cret", mailbox="Test@Example.com"
@@ -142,7 +143,7 @@ def test_event_to_graph() -> None:
     )
     assert event_to_graph(event) == {
         "subject": "S",
-        "body": {"contentType": "text", "content": "B"},
+        "body": {"contentType": "html", "content": body_html("B")},
         "start": {"dateTime": "2026-11-20T21:00:00", "timeZone": SGT},
         "end": {"dateTime": "2026-11-21T01:00:00", "timeZone": SGT},
         "isAllDay": False,

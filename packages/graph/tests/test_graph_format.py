@@ -7,6 +7,7 @@ from graph.format import (
     booking_body,
     booking_event,
     booking_subject,
+    events_match,
     routes_text,
     ticket_category,
 )
@@ -64,6 +65,22 @@ def test_body_leaves_out_empty_parts() -> None:
         "Customer: Tan family\n"
         "People: 15   Route: ABDC   Times: 11:00–14:00"
     )
+
+
+def test_pasted_rows_start_below_the_notes_label() -> None:
+    info = replace(TAN_FAMILY, notes="\tLunch\r\nAdults\t15\r\n")
+    assert booking_body(info).endswith("Times: 11:00–14:00\nNotes:\n\tLunch\nAdults\t15")
+    several_lines = replace(TAN_FAMILY, notes="Halal set\nNo pork")
+    assert booking_body(several_lines).endswith("\nNotes:\nHalal set\nNo pork")
+
+
+def test_events_match_ignores_only_the_spacing_of_the_body() -> None:
+    event = booking_event(replace(TAN_FAMILY, notes="Menu\tPax\nHalal\t2"))
+    # As Outlook gives it back after the app wrote it as HTML: other line breaks and spaces.
+    read_back = replace(event, body=event.body.replace("\t", " ").replace("\n", "\r\n\r\n"))
+    assert events_match(event, read_back)
+    assert not events_match(event, replace(read_back, body=read_back.body + " (edited)"))
+    assert not events_match(event, replace(event, subject="typed over"))
 
 
 def test_event_carries_booking_id_category_and_times() -> None:

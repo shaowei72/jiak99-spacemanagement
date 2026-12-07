@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,7 @@ from engine import is_valid_date
 from engine.dates import weekday
 from engine.rules import TICKET_NAMES, TICKET_SHORT_NAMES, TICKET_TYPES, TicketType
 from engine.text import duration_label, format_time
+from graph.richtext import text_to_html
 from jiak_api import bookings, models, overview
 from jiak_api.auth import User
 from jiak_api.clock import Now
@@ -29,6 +31,15 @@ from jiak_api.schemas import BookingOut, CheckOut, EnquiryIn
 
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
+
+
+def notes_html(notes: str) -> Markup:
+    """Template filter `notes_html`: a booking's notes with line breaks kept and rows pasted from
+    Excel shown as a table. Every character of the notes is escaped (graph.richtext)."""
+    return Markup(text_to_html(notes))
+
+
+templates.env.filters["notes_html"] = notes_html
 
 router = APIRouter(include_in_schema=False)  # pages don't belong in the /docs API list
 
@@ -332,7 +343,7 @@ def book(
         "phone": phone.strip(),
         "email": email.strip(),
         "company": company.strip(),
-        "notes": notes.strip(),
+        "notes": notes,  # cleaned when saved: a leading tab is a pasted empty cell
     }
     enquiry, errors = form_errors(form)
     errors.extend(customer_errors(customer))

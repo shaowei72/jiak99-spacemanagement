@@ -9,7 +9,9 @@ How it talks to Microsoft:
   token, which is reused until 5 minutes before it runs out.
 - Times: Outlook is asked to give and take times in Singapore time, so the app's 'YYYY-MM-DD' dates
   and minutes since midnight map straight onto Outlook's times.
-- Bodies are read and written as plain text.
+- Bodies are read as plain text (Outlook converts them) and written as HTML made from the app's
+  plain text (`richtext.body_html`), so rows pasted from Excel into a booking's notes show as a
+  table. Inside the app a body is always plain text.
 - The app's booking id is kept in an open extension called `com.jiak99.booking` on the event.
 - When Microsoft says it is busy (429 / 503 / 504) it waits as asked and tries again, up to 3 times.
 
@@ -27,6 +29,7 @@ import httpx
 from engine.dates import add_days, days_between
 from graph.gateway import EventNotFound
 from graph.model import CalendarEvent
+from graph.richtext import body_html
 
 GRAPH_URL = "https://graph.microsoft.com/v1.0"
 LOGIN_URL = "https://login.microsoftonline.com"
@@ -120,7 +123,7 @@ def event_to_graph(event: CalendarEvent) -> dict[str, Any]:
     """The fields the app writes, as Graph wants them."""
     return {
         "subject": event.subject,
-        "body": {"contentType": "text", "content": event.body},
+        "body": {"contentType": "html", "content": body_html(event.body)},
         "start": graph_time(event.date, event.start),
         "end": graph_time(event.date, event.end),
         "isAllDay": event.all_day,

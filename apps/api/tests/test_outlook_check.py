@@ -30,10 +30,13 @@ class OutlookLike(FakeGateway):
 
 
 class Forgetful(OutlookLike):
-    """Loses the booking id and changes, and never deletes: every check should fail."""
+    """Loses the booking id, changes and line breaks, and never deletes: every check should fail."""
 
     def get_event(self, event_id: str) -> CalendarEvent:
-        return replace(super().get_event(event_id), booking_id="kept", subject="old")
+        event = super().get_event(event_id)
+        # The words come back, but on one line: the divider line can't be found.
+        one_line = event.body.replace("\n", " ")
+        return replace(event, booking_id="kept", subject="old", body=one_line)
 
     def list_events(self, first_date: str, last_date: str) -> list[CalendarEvent]:
         return []
@@ -77,7 +80,7 @@ def test_write_test_checks_every_operation_and_cleans_up(
     use(monkeypatch, calendar)
     assert outlook_check.main(["--write-test"]) == 0
     out = capsys.readouterr().out
-    assert out.count("OK ") == 8
+    assert out.count("OK ") == 9
     assert "All good." in out
     assert calendar.events == {}
     assert [action for action, _ in calendar.calls] == ["create", "update", "update", "delete"]
@@ -103,7 +106,11 @@ def test_write_test_reports_each_problem(
     )
     assert "PROBLEM  remove its booking id: still 'kept'" in out
     assert "PROBLEM  delete it: it is still there" in out
-    assert "6 problem(s)" in out
+    assert (
+        "PROBLEM  the text below the divider comes back unchanged (body written as HTML): read back None"
+        in out
+    )
+    assert "7 problem(s)" in out
 
 
 def test_outlook_refuses(
