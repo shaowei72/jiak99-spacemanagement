@@ -32,10 +32,10 @@ app → Outlook, the one-off take-over, Outlook → app with the fail-back, the 
 Milestone 4L (the owner's laptop: SQLite safeguards, backups and restore, Windows scripts, tests on GitHub).
 Milestones 4 and 4L were merged into `main` on 2026-11-11.
 
-In progress: Milestone 5, live Outlook and go-live. Built (branch `m5-graph`): carrying review-sheet corrections
+In progress: Milestone 5, live Outlook and go-live. Built (in `main`): carrying review-sheet corrections
 over, the real Microsoft Graph connection with `uv run outlook-check`, and `import-outlook --from-graph`, all
 tested against stand-ins. Still to do: the M365 admin's setup, the trial on the test mailbox, the completed review
-sheet and the real take-over.
+sheet, the real take-over, and the user guide (`docs/USER-GUIDE.md`, one guide for every user; SPEC §6).
 
 **After pulling Milestone 3R:** run `uv run alembic upgrade head`. Stored zones can't become routes, so every
 existing group becomes unplanned (no route, not pinned) until the day is allocated again. Old example data may not

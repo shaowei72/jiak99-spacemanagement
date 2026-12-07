@@ -561,7 +561,13 @@ Status on 2026-11-11: Milestones 1–4L are done; Milestone 5 is next.
      test mailbox before `operations@`;
    - the **review sheet completed** by the owner (the rows marked "fill in"), from a fresh export of the calendar
      close to go-live, with corrections already made on an earlier sheet carried over (matched by event id);
-   - the **real take-over** (rehearse, then `--commit`) and **go-live** (guide part F).
+   - the **real take-over** (rehearse, then `--commit`) and **go-live** (guide part F);
+   - **To do:** the **user guide**, `docs/USER-GUIDE.md`: one guide for every user, in plain language (today the
+     owner is the only user, taking bookings and running the day). Check and book (the verdicts, alternatives,
+     customer details, Notes incl. tables pasted from Excel); Bookings (find, edit, cancel, no-show); Day plan
+     (allocate, pin, lock), board, 6-month calendar, closed days and settings; what Outlook shows (subject and
+     body layout, categories Conflict / Needs format / Not in app, the warning bar); "When the app is down" (from
+     `README.md`). Linked from `README.md` and `docs/LAPTOP-INSTALL.md`, and updated with every change users see.
    The Availability calendar (§5.4) comes after this milestone.
 6. **Cloud move** (when a trigger in §5.5 is hit) — Microsoft Entra sign-in with the Sales and Operations roles,
    hosting with HTTPS, managed PostgreSQL with its backups, copying the laptop's SQLite data into it (checked
