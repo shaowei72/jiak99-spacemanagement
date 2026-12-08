@@ -2,7 +2,8 @@
 
 For everyone who takes bookings or runs the day. Today that is the owner, on the owner's laptop.
 
-*First draft, 2026-12-08. Please say what is unclear or wrong. This guide is updated with every change you can see.*
+*First draft, 2026-12-08. Please say what is unclear or wrong. This guide is updated with every change you can see.
+The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
 
 The app answers one question: **can we take this group, and where does it go?** It checks every enquiry against
 the zones before anything is booked, plans each group's way through the zones, and keeps the Outlook calendar
@@ -98,6 +99,9 @@ The answer appears under the form, in one of three colours:
 | **Fits, at a cost** (amber) | It fits, but leaves zone time nobody else can use | Book it, or offer one of the alternatives below it if the customer is flexible |
 | **Not possible** (red) | It doesn't fit. The line under it says why, e.g. "Zone A is in use 10:00–11:00" | Offer an alternative |
 
+![Check and book: a PHE for 12 at 10:00 is a "Good fit", with a Book this button](images/check-good-fit.png)
+
+
 The line under the answer explains it, for example "Fits (route ADBC) with no unsellable slots" or "Fits, but
 leaves B 20:00–20:30 unsellable". For a group over 25 it also shows the split, e.g. "Split into 2 groups:
 20 + 20 people".
@@ -115,6 +119,11 @@ Under the answer, up to three **Alternatives** that are better than what was ask
 Each shows what changes ("Start 11:00 instead of 10:30") and what it gains ("Fits with no unsellable slots").
 Press its **Book** button to book that one instead.
 
+!["Fits, at a cost" for a PHE+CT at 17:00, with three alternatives: an hour earlier, the day before, or half an hour earlier](images/check-at-a-cost.png)
+
+!["Not possible" for 30 people at 10:00 (two groups of 15 need two D slots), with alternatives](images/check-not-possible.png)
+
+
 ### Times that fit
 
 Below the answer, **Times that fit** lists every start time that still works for this group on that day, ticket
@@ -122,6 +131,9 @@ by ticket. The ticket you asked for comes first. Click a time to check it.
 
 To see only these times, leave **Start** empty and press **Check**. This is the quickest way to answer "when can
 you take 30 people on Saturday?".
+
+![Times that fit: every start time that works for 12 people on Fri 2026-12-04, ticket by ticket](images/check-times-that-fit.png)
+
 
 ### Book it
 
@@ -133,7 +145,13 @@ you take 30 people on Saturday?".
    You can still change the number of adults and children here.
 3. Press **Book**.
 
+![The Book form filled in, with a small table pasted from Excel in Notes](images/book-form.png)
+
+
 The page then shows **Booked** with the booking's reference. The Outlook event appears within a minute.
+
+![Booked: the customer, date, ticket, people, contact, the notes table and the reference](images/booking-booked.png)
+
 
 **Tables in Notes.** You can copy rows from Excel (or Google Sheets) and paste them into Notes, for example a
 menu or a name list. They show as a neat table on the booking page and in the Outlook event. Ordinary text
@@ -158,6 +176,9 @@ between, it says **No longer fits** and books nothing. Offer an alternative.
 
 Press **Find**; **Reset** clears the filters. Click a customer's name to open the booking, or **Day plan** next
 to a date to see that day.
+
+![The Bookings list for one day: time, ticket, people, customer, status and an Edit link](images/bookings-list.png)
+
 
 ### The booking page
 
@@ -204,6 +225,12 @@ reach it from a booking, from the Bookings list or by clicking a day in the Cale
 
 One row per zone, A to D, from 09:00 to 21:00. Each coloured bar is a group in that zone; its colour is the
 ticket. The number on a bar matches the **Groups** list below it. Hold the mouse over a bar for its details.
+
+![The Day plan for Fri 2026-12-04: zones A to D across the day, the groups list with routes and pins, and the day settings](images/day-plan.png)
+
+In this picture, group 3 was just booked: its bars are dashed and its route shows "(suggested)" until you press
+**Allocate**, **Pin** or **Lock day**. The others are pinned (📌).
+
 
 | You see | Meaning |
 | --- | --- |
@@ -257,6 +284,9 @@ says why: move or cancel those bookings first.
 Six months at a glance. Each day is coloured by its **seat-hour use** (none, under 25%, 25–50%, 50–75%,
 75% and over); closed days and locked days (🔒) are marked. Hold the mouse over a day for its numbers; click it
 to open its Day plan. **← Earlier**, **This month** and **Later →** move through the months.
+
+![The Calendar: six months, the sample week coloured by how busy each day is, and a closed day](images/calendar.png)
+
 
 ---
 
@@ -384,3 +414,9 @@ Starting, stopping, updating and backups are in the laptop guide,
 - **Something wrong**: the table in D3.
 - **A status report** to send to the developer: D4.
 - **Laptop lost, stolen or broken**: part G.
+
+---
+
+*For whoever updates this guide: the pictures are made from sample data by
+`uv run --with playwright python scripts/screenshots.py` (on a PC with Microsoft Edge). Re-run it after a page
+changes and look at the pictures before committing them.*
