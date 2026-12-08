@@ -277,7 +277,21 @@ app again with D1 and pass the message on.
 | Yellow bar: "Restored from backup ..." | Open the after-restore list it links to (G5) |
 | Another yellow bar | Read it: it says what is wrong with the Outlook link. Note it down and pass it on |
 | The app didn't start after signing in | Run start (D1) and read what it says; the logs are in `%LOCALAPPDATA%\Jiak99\logs` |
-| Anything else | Copy the red text from PowerShell (select it, right-click) and pass it on |
+| Anything else | Copy the red text from PowerShell (select it, right-click) and pass it on, with a status report (D4) |
+
+### D4. A status report to pass on
+
+When something looks wrong, or the developer asks how the app is doing, make a status report:
+
+1. Start the app if it isn't running (D1), so the report can ask it how it is.
+2. In File Explorer, open the app folder, then `scripts\windows`, and double-click **`status-jiak99.bat`**.
+   If Windows warns about it, choose **More info → Run anyway**.
+3. After about a minute, `jiak99-status.txt` opens in Notepad (it is saved on the Desktop).
+4. Read it, then send it to the developer. It only reads: it changes nothing in the app, the database or
+   Outlook. The client secret and customer details are left out, but the error lines at the end could mention a
+   booking, and the file shows the `operations@` address: send it only to the developer.
+
+Red PowerShell-style lines from `git` or `uv` in the report are normal in Windows PowerShell 5.1.
 
 ---
 

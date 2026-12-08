@@ -51,3 +51,5 @@ Outlook (Microsoft 365) is the user layer. **Read `SPEC.md` before any work — 
   stopped; Outlook sync paused until resumed at `/restore-check`)
 - `scripts\windows\*.ps1` — the owner's laptop: setup (`-RestoreNewest`), start, stop, install-autostart, update
   (Windows PowerShell 5.1; guide in `docs/LAPTOP-INSTALL.md`)
+- `scripts\windows\status-jiak99.bat` — read-only status report from the owner's laptop (double-click; writes
+  `jiak99-status.txt` to the Desktop; guide D4). Keep it read-only and free of secrets.
