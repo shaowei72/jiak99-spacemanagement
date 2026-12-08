@@ -2,7 +2,7 @@
 
 A high-level overview for a developer joining the project (state on 2026-11-11: Milestones 1–4L done, SPEC v0.7).
 `SPEC.md` is the contract, `DECISIONS.md` says why things are as they are, `docs/ENGINE.md` explains the route
-planner, `docs/LAPTOP-INSTALL.md` how it runs on the owner's laptop.
+planner, `docs/LAPTOP-INSTALL.md` how it runs on the owner's laptop, `docs/USER-GUIDE.md` how people use it.
 
 ## In one paragraph
 

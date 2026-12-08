@@ -562,7 +562,7 @@ Status on 2026-11-11: Milestones 1–4L are done; Milestone 5 is next.
    - the **review sheet completed** by the owner (the rows marked "fill in"), from a fresh export of the calendar
      close to go-live, with corrections already made on an earlier sheet carried over (matched by event id);
    - the **real take-over** (rehearse, then `--commit`) and **go-live** (guide part F);
-   - **To do:** the **user guide**, `docs/USER-GUIDE.md`: one guide for every user, in plain language (today the
+   - **In progress** (first draft 2026-12-08): the **user guide**, `docs/USER-GUIDE.md`: one guide for every user, in plain language (today the
      owner is the only user, taking bookings and running the day). Check and book (the verdicts, alternatives,
      customer details, Notes incl. tables pasted from Excel); Bookings (find, edit, cancel, no-show); Day plan
      (allocate, pin, lock), board, 6-month calendar, closed days and settings; what Outlook shows (subject and

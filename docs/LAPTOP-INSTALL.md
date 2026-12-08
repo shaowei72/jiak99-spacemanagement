@@ -3,6 +3,8 @@
 A step-by-step guide to print and tick off. It sets the app up on the laptop it will run on (`SPEC.md` §5.5):
 one user, the app reachable from this laptop only, data in a small SQLite database file.
 
+**How to use the app once it runs:** the user guide, [USER-GUIDE.md](USER-GUIDE.md).
+
 **Read this first: what can be done today, and what comes later**
 
 | Part | What | When |

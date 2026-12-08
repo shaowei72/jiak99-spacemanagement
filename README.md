@@ -1,6 +1,8 @@
 # Jiak99 zone capacity app
 
 > **Running a demo on another PC? Follow [DEMO.md](DEMO.md).**
+>
+> **Using the app (booking, Day plan, Outlook): [docs/USER-GUIDE.md](docs/USER-GUIDE.md).**
 
 Helps sales and operations sell Jiak99's 4 zones (up to 25 people each): A Tour/Exhibit, B Dining,
 C Chef's Table / Dining and D Sandart. A group moves through several zones during its stay, 30 min at a time,
@@ -241,6 +243,8 @@ plain-text bodies, and keeps its booking id in a hidden extension on each event.
 and tries again; other problems show in the warning banner and in the app's log.
 
 ### When the app is down (for staff)
+
+(Also in the user guide, [docs/USER-GUIDE.md](docs/USER-GUIDE.md) section 10.)
 
 Outlook keeps working when the app doesn't (laptop off or asleep, or a fault), and every booking is in it.
 
