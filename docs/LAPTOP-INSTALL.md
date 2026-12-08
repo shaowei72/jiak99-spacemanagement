@@ -270,7 +270,7 @@ app again with D1 and pass the message on.
 | `$env:DATABASE_URL` prints nothing | Repeat B4 (or E1), then **open a new PowerShell window** |
 | `cd $env:JIAK_APP_DIR` fails, or `$env:JIAK_APP_DIR` prints nothing | Set it as in the note under B2, then **open a new PowerShell window** |
 | Update or setup stops: "Some of the app's files are missing (D) or changed (M)" | Run the `git restore .` it shows, then the script again. `git pull` alone doesn't bring a deleted file back |
-| A script file (e.g. `start-jiak99.ps1`) keeps disappearing | Antivirus may be removing it: **Windows Security → Virus & threat protection → Protection history**. If the app's script is listed, choose **Actions → Allow** (or **Restore**), then `git restore .` in the app folder |
+| A script file (e.g. `start-jiak99.ps1`) keeps disappearing | Antivirus may be removing it: **Windows Security → Virus & threat protection → Protection history**. If the app's script is listed, choose **Actions → Allow** (or **Restore**), then `git restore .` in the app folder. With Norton: **Security → History**, filter on **Quarantine**, check it is the app's own script, then **Restore & exclude this file** |
 | The data looks empty after an update | Check `$env:DATABASE_URL`: the app may be using another database file |
 | "... is inside OneDrive" when starting | The database must not be in a OneDrive folder: repeat B4 |
 | Yellow bar: "Backup failed" or "No backup since ..." | Check OneDrive for Business is signed in and running (cloud icon by the clock), and that the backup folder exists |
@@ -284,9 +284,16 @@ app again with D1 and pass the message on.
 When something looks wrong, or the developer asks how the app is doing, make a status report:
 
 1. Start the app if it isn't running (D1), so the report can ask it how it is.
-2. In File Explorer, open the app folder, then `scripts\windows`, and double-click **`status-jiak99.bat`**.
-   If Windows warns about it, choose **More info → Run anyway**.
-3. After about a minute, `jiak99-status.txt` opens in Notepad (it is saved on the Desktop).
+2. In PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$env:JIAK_APP_DIR\scripts\windows\status-jiak99.ps1"
+   ```
+
+   (Or in File Explorer: open the app folder, then `scripts\windows`, right-click **`status-jiak99.ps1`** and
+   choose **Run with PowerShell**.)
+3. After about a minute, `jiak99-status.txt` opens in Notepad (it is saved on the Desktop). Press Enter to close
+   the PowerShell window.
 4. Read it, then send it to the developer. It only reads: it changes nothing in the app, the database or
    Outlook. The client secret and customer details are left out, but the error lines at the end could mention a
    booking, and the file shows the `operations@` address: send it only to the developer.

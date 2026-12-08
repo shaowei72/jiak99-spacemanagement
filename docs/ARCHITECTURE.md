@@ -99,7 +99,7 @@ write anything still waiting ─▶ read today … +6 months from Outlook
 | `uv run anonymise-ics` | api | Make an anonymised test copy of a calendar file |
 | `uv run backup`, `uv run restore` | api | Back up now; put a backup back |
 | `scripts\windows\*.ps1` | — | The owner's laptop: setup, start, stop, auto-start, update |
-| `scripts\windows\status-jiak99.bat` | — | The owner's laptop: read-only status report to pass on (guide D4) |
+| `scripts\windows\status-jiak99.ps1` | — | The owner's laptop: read-only status report to pass on (guide D4) |
 
 ## Where it runs
 

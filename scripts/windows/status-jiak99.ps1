@@ -1,14 +1,10 @@
-<# : batch part - double-click this file. It runs the PowerShell part below.
-@echo off
-echo Collecting Jiak99 status. This takes about a minute...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ([IO.File]::ReadAllText('%~f0'))"
-pause
-exit /b
-#>
 # Jiak99 status report (docs/LAPTOP-INSTALL.md D4): settings, health, Outlook check, database counts,
 # auto-start, backups and the newest error log, written to jiak99-status.txt on the Desktop.
 # Keep it READ-ONLY (it must never change the app, the database or Outlook) and keep secrets and
 # customer details out of what it prints: the owner sends the file on.
+# A plain .ps1 on purpose: a .bat that runs PowerShell from its own text was quarantined by Norton.
+# Run it like the other scripts, or right-click it and choose "Run with PowerShell".
+Write-Output "Collecting Jiak99 status. This takes about a minute..."
 $app = [Environment]::GetEnvironmentVariable("JIAK_APP_DIR", "User")
 if (-not $app) { $app = "C:\Jiak99\app" }
 $out = Join-Path ([Environment]::GetFolderPath("Desktop")) "jiak99-status.txt"
@@ -60,3 +56,4 @@ show("locked days:", "select count(distinct date) from sessions where status = '
 } *>&1 | Out-File $out -Encoding utf8
 "Written: $out  (read it before sending: error lines may mention a booking)"
 Start-Process notepad.exe $out
+Read-Host "Done. Press Enter to close this window"
