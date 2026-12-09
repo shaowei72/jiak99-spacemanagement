@@ -2,7 +2,7 @@
 step 4). `import-outlook --review FILE` calls `apply_sheet`.
 
 - past rows become PastBooking rows (history only);
-- future rows become real bookings through the normal enquiry check (groups over 25 split evenly).
+- future rows become real bookings through the normal enquiry check (groups over 30 split evenly).
   Their Outlook event is taken over in place: found by its iCalendar UID, linked to the booking,
   and then rewritten in the app's format by the normal sync. No second event is made;
 - rows that don't fit, aren't ready, are over 100 people or whose event is gone are listed, and

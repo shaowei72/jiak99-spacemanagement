@@ -155,7 +155,7 @@ def test_unknown_role_is_rejected(client: TestClient) -> None:
 
 
 def test_day_view_shows_bookings_plan_and_metrics(client: TestClient) -> None:
-    client.post("/api/bookings", json=booking(start="09:00", adults=25))
+    client.post("/api/bookings", json=booking(start="09:00", adults=30))
     cancelled = client.post("/api/bookings", json=booking(start="11:00")).json()["id"]
     client.post(f"/api/bookings/{cancelled}/cancel")
 
@@ -180,4 +180,4 @@ def test_empty_day(client: TestClient) -> None:
 def test_split_group_is_even_with_adults_first() -> None:
     assert split_group(10, 2) == [(10, 2)]
     assert split_group(30, 10) == [(20, 0), (10, 10)]
-    assert split_group(0, 26) == [(0, 13), (0, 13)]
+    assert split_group(0, 31) == [(0, 16), (0, 15)]

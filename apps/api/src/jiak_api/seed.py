@@ -95,7 +95,7 @@ def sample_booking(session: EngineSession, number: int) -> models.Booking:
     parts = split_group(session.adults, session.children)
     if session.route is not None and len(parts) > 1:
         raise SeedError(
-            f"{session.date} session {number}: a group over 25 can't all take one route "
+            f"{session.date} session {number}: a group over 30 can't all take one route "
             f"({session.route}). Split it into separate sessions in the day file."
         )
     booking = models.Booking(

@@ -96,7 +96,7 @@ Take "10:00 · PHE · 10":
 
 1. **Validity:** is the start on the grid, does it end by 21:00, is the date in the booking window, and is the time
    clear of blackouts and closed days?
-2. **After:** add the new group (split evenly if over 25, e.g. 40 → 20 + 20) as groups with no fixed route yet, and
+2. **After:** add the new group (split evenly if over 30, e.g. 40 → 20 + 20) as groups with no fixed route yet, and
    plan the day.
    - **Not possible:** no plan exists. The reason only says what is true in *every* plan of the day, e.g.
      "Zone A is in use 10:00–11:00." A slot counts as in use only if no plan can keep it free, so a group the

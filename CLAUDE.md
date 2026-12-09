@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Zone capacity app for an F&B attraction: 4 zones × 25 people, each zone with its own activity (A Tour/Exhibit,
+Zone capacity app for an F&B attraction: 4 zones × 30 people, each zone with its own activity (A Tour/Exhibit,
 B Dining, C Chef's Table / Dining, D Sandart). Each group moves through several zones in 30-min steps (its route);
 5 ticket types (Tingkat Meals, Classic, Classic + Chef's Table, Premium, Premium + Chef's Table; 30 min–3 h).
 Outlook (Microsoft 365) is the user layer. **Read `SPEC.md` before any work — it is the contract.**

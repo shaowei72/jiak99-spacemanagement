@@ -19,7 +19,14 @@ from sqlalchemy.orm import Session
 
 from engine import is_valid_date
 from engine.dates import weekday
-from engine.rules import TICKET_NAMES, TICKET_SHORT_NAMES, TICKET_TYPES, TicketType
+from engine.rules import (
+    MAX_GROUP_SIZE,
+    TICKET_NAMES,
+    TICKET_SHORT_NAMES,
+    TICKET_TYPES,
+    ZONE_CAPACITY,
+    TicketType,
+)
 from engine.text import duration_label, format_time
 from graph.richtext import text_to_html
 from jiak_api import bookings, models, overview
@@ -161,6 +168,9 @@ def people(adults: int, children: int) -> str:
 templates.env.globals["book_url"] = book_url
 templates.env.globals["check_url"] = check_url
 templates.env.globals["people"] = people
+# Form limits: the most people in one booking, and in one zone.
+templates.env.globals["max_group_size"] = MAX_GROUP_SIZE
+templates.env.globals["zone_capacity"] = ZONE_CAPACITY
 
 
 @dataclass(frozen=True)

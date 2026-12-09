@@ -124,7 +124,8 @@ def test_settings_are_checked(client: TestClient) -> None:
 
     assert status(turnaroundMinutes=-5) == 422
     assert status(turnaroundMinutes=121) == 422
-    assert status(smallGroupWarnBelow=26) == 422
+    assert status(smallGroupWarnBelow=31) == 422
+    assert status(smallGroupWarnBelow=30) == 200
     assert status(alternativeDaySearch=31) == 422
     assert status(availabilityCalendarDays=0) == 422
     assert status(availabilityCalendarDays=184) == 422

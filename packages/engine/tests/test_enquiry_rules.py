@@ -154,13 +154,13 @@ def test_a_group_never_shares_a_zone_slot(ticket_type: TicketType) -> None:
     [
         (0, ()),
         (1, (1,)),
-        (25, (25,)),
-        (26, (13, 13)),
-        (27, (14, 13)),
+        (30, (30,)),
+        (31, (16, 15)),
+        (32, (16, 16)),
         (40, (20, 20)),
-        (51, (17, 17, 17)),
-        (60, (20, 20, 20)),
-        (101, (21, 20, 20, 20, 20)),
+        (60, (30, 30)),
+        (61, (21, 20, 20)),
+        (121, (25, 24, 24, 24, 24)),
     ],
 )
 def test_groups_are_split_as_evenly_as_possible(people: int, sizes: tuple[int, ...]) -> None:
@@ -170,13 +170,13 @@ def test_groups_are_split_as_evenly_as_possible(people: int, sizes: tuple[int, .
 def test_split_reason_lists_sizes_and_routes() -> None:
     existing = session("09:00", "PREMIUM", 20)
     result = check_enquiry(
-        schedule(existing), DEFAULTS, enquiry("09:00", "PREMIUM", 30), today=TODAY
+        schedule(existing), DEFAULTS, enquiry("09:00", "PREMIUM", 36), today=TODAY
     )
     assert isinstance(result.placement, SplitPlacement)
-    assert result.placement.new_sessions == (15, 15)
+    assert result.placement.new_sessions == (18, 18)
     routes = ", ".join(result.placement.routes)
     assert result.reason == (
-        f"Group of 30 at 09:00 · PHE is split into 2 groups (15 + 15). "
+        f"Group of 36 at 09:00 · PHE is split into 2 groups (18 + 18). "
         f"Fits (routes {routes}) with no unsellable slots."
     )
 
@@ -188,9 +188,9 @@ def test_needed_zones_that_are_full_are_named() -> None:
 
 
 def test_split_group_short_of_a_needed_zone() -> None:
-    reason = check(schedule(), enquiry("10:00", "CLASSIC", 60))
+    reason = check(schedule(), enquiry("10:00", "CLASSIC", 61))
     assert reason == (
-        "Group of 60 at 10:00 · CHE needs 3 groups (20 + 20 + 20), "
+        "Group of 61 at 10:00 · CHE needs 3 groups (21 + 20 + 20), "
         "but Zone A has room for only 2 groups in 10:00–11:00. "
         "Try booking part of the group at another time."
     )
@@ -225,8 +225,8 @@ def test_groups_that_must_visit_a_zone_use_its_room() -> None:
     """Three PHE groups at 10:00 each visit A once between 10:00 and 12:00, in some order. No
     single A slot is taken in every plan, yet only one of the four can be free."""
     day = schedule(*(session("10:00", "PREMIUM", 20) for _ in range(3)))
-    assert check(day, enquiry("10:00", "PREMIUM", 26)) == (
-        "Group of 26 at 10:00 · PHE needs 2 groups (13 + 13), "
+    assert check(day, enquiry("10:00", "PREMIUM", 31)) == (
+        "Group of 31 at 10:00 · PHE needs 2 groups (16 + 15), "
         "but Zone A has room for only 1 group in 10:00–12:00. "
         "Try booking part of the group at another time."
     )

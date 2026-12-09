@@ -191,16 +191,16 @@ def test_t11_two_small_groups_sell_out_zone_a() -> None:
     assert result.reason == "Zone A is in use 10:00–11:00."
 
 
-def test_t12_group_of_26_splits_13_and_13() -> None:
-    result = check_enquiry(schedule(), DEFAULTS, enquiry("09:00", "PREMIUM", 26), today=TODAY)
+def test_t12_group_of_31_splits_16_and_15() -> None:
+    result = check_enquiry(schedule(), DEFAULTS, enquiry("09:00", "PREMIUM", 31), today=TODAY)
 
     assert result.verdict == "ACCEPT_GOOD"
     assert isinstance(result.placement, SplitPlacement)
-    assert result.placement.new_sessions == (13, 13)
+    assert result.placement.new_sessions == (16, 15)
 
 
 def test_t13_three_classic_groups_cannot_share_zone_a() -> None:
-    result = check_enquiry(schedule(), DEFAULTS, enquiry("10:00", "CLASSIC", 60), today=TODAY)
+    result = check_enquiry(schedule(), DEFAULTS, enquiry("10:00", "CLASSIC", 61), today=TODAY)
 
     assert result.verdict == "NOT_POSSIBLE"
     assert "Zone A has room for only 2 groups" in result.reason

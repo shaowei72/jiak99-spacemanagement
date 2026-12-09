@@ -29,7 +29,7 @@ ACTION_CHECK = "check by hand"
 ACTION_OVER_100 = "over 100"
 ACTION_SKIP = "skip (cancelled)"
 
-MAX_PEOPLE = 100  # one start time takes at most 4 zones x 25 people
+MAX_PEOPLE = 100  # the take-over (2026-12) ran when a zone held 25: at most 4 x 25 at one start
 
 CSV_COLUMNS = (
     "date",

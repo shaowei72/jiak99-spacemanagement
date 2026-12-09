@@ -42,7 +42,7 @@ NOT_POSSIBLE = {
     "date": DAY,
     "start": "10:00",
     "type": "CLASSIC_CT",
-    "adults": "30",
+    "adults": "36",
     "children": "0",
 }
 

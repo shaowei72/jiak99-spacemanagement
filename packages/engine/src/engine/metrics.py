@@ -15,7 +15,7 @@ OPEN_HOURS = (CLOSE - OPEN) / 60  # 12
 class DayMetrics:
     seat_hour_use: float  # share of all seat-hours sold, 0..1
     zone_hour_use: float  # share of all zone-hours used by sessions, 0..1
-    average_fill: float | None  # mean headcount / 25; None if no sessions
+    average_fill: float | None  # mean headcount / ZONE_CAPACITY; None if no sessions
     dead_gap_hours: float | None  # None if the day has no valid zone plan
     revenue_per_zone_hour_cents: float | None  # None without prices or sessions
 
@@ -28,7 +28,7 @@ def _revenue_cents(session: Session, settings: Settings) -> int:
 
 
 def seat_hour_use(sessions: Sequence[Session]) -> float:
-    """Share of the day's seat-hours sold, 0..1: sum(headcount x hours) / (100 seats x 12 h)."""
+    """Share of the day's seat-hours sold, 0..1: sum(headcount x hours) / (4 zones x ZONE_CAPACITY seats x 12 h)."""
     seat_hours = sum(s.headcount * s.minutes / 60 for s in sessions)
     return seat_hours / (len(ZONES) * ZONE_CAPACITY * OPEN_HOURS)
 

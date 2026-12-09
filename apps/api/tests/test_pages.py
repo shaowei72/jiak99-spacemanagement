@@ -46,10 +46,10 @@ def test_page_and_json_api_give_the_same_reason(client: TestClient) -> None:
 
 
 def test_a_big_group_shows_its_split(client: TestClient) -> None:
-    query = "date=2026-12-01&start=10:00&type=PREMIUM&adults=30"
+    query = "date=2026-12-01&start=10:00&type=PREMIUM&adults=36"
     page = client.get(f"/enquiry?{query}", headers=HTMX).text
     assert "Split into 2 groups:" in page
-    assert "15 + 15 people." in page
+    assert "18 + 18 people." in page
 
 
 def test_a_full_slot_shows_not_possible_with_alternatives(client: TestClient) -> None:

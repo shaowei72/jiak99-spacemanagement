@@ -32,7 +32,7 @@ class CalendarDay:
     weekday: str  # 'Mon'..'Sun'
     closed: bool
     locked: bool
-    bookings: int  # confirmed bookings (a group over 25 counts once)
+    bookings: int  # confirmed bookings (a split group counts once)
     people: int
     seat_hour_use: float  # 0..1
     zone_hour_use: float  # 0..1

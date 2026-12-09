@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 from engine import Blackout, Enquiry, Price, assign, day_metrics, days_between, is_valid_date
 from engine import Settings as EngineSettings
 from engine.model import day_of
+from engine.rules import MAX_GROUP_SIZE
 from engine.text import format_time
 from jiak_api import bookings, business_settings, models, overview, plan
 from jiak_api.auth import User, current_user, require
@@ -235,7 +236,7 @@ def real_date(text: str, field: str) -> str:
 @router.get("/availability")
 def get_availability(
     date: DateText,
-    n: Annotated[int, Query(ge=1, le=100, description="Group size (people)")],
+    n: Annotated[int, Query(ge=1, le=MAX_GROUP_SIZE, description="Group size (people)")],
     response: Response,
     db: DbDep,
     now: NowDep,

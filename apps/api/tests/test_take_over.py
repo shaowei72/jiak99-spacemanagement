@@ -242,7 +242,8 @@ def test_commit_books_future_rows_and_keeps_past_ones_as_history(
         assert (booking.adults, booking.children, booking.status) == (20, 10, "confirmed")
         assert booking.customer.name == "Sunshine TourGroup"
         assert booking.created_by == "import-outlook"
-        assert sorted((s.adults, s.children) for s in booking.sessions) == [(5, 10), (15, 0)]
+        # 30 people now fit one zone (30 per zone)
+        assert sorted((s.adults, s.children) for s in booking.sessions) == [(20, 10)]
         actions = list(db.scalars(select(models.AuditLog.action)))
         assert actions == ["booking.take_over"]
         booking_id = booking.id

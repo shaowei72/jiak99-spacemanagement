@@ -18,7 +18,16 @@ from engine import (
     dead_gaps,
     route_visits,
 )
-from engine.rules import CLOSE, OPEN, ROUTES, START_TIMES, TICKET_MINUTES, TICKET_TYPES, ZONES
+from engine.rules import (
+    CLOSE,
+    OPEN,
+    ROUTES,
+    START_TIMES,
+    TICKET_MINUTES,
+    TICKET_TYPES,
+    ZONE_CAPACITY,
+    ZONES,
+)
 from engine_helpers import TODAY, schedule
 
 SLOT = 30
@@ -204,7 +213,7 @@ def test_first_feasible_mode_agrees_on_feasibility(day: tuple[list[Session], Set
     random_day(),
     st.sampled_from(START_TIMES),
     st.sampled_from(TICKET_TYPES),
-    st.integers(min_value=1, max_value=80),
+    st.integers(min_value=1, max_value=100),
 )
 def test_check_never_accepts_what_cannot_be_placed(
     day: tuple[list[Session], Settings], start: int, ticket_type: str, people: int
@@ -226,7 +235,7 @@ def test_check_never_accepts_what_cannot_be_placed(
         routes = result.placement.routes
     # Every accepted booking is split evenly, and its sub-groups fit on the routes given.
     assert sum(sizes) == people
-    assert len(sizes) == -(-people // 25)
+    assert len(sizes) == math.ceil(people / ZONE_CAPACITY)
     assert max(sizes) - min(sizes) <= 1
     new = [
         Session(f"new{i}", TODAY, start, request.ticket_type, size, route=route, pinned=True)

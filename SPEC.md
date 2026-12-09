@@ -1,5 +1,10 @@
-# Zone Capacity App — Build Spec (v0.7, for Claude Code)
+# Zone Capacity App — Build Spec (v0.8, for Claude Code)
 
+> **v0.8 (2026-12-09): 30 people per zone.** Zone capacity goes from 25 to 30 (owner, from user feedback), so groups
+> are split only above 30 (31 → 16 + 15) and one booking takes at most 120 people. Bookings made before keep their
+> split (e.g. 26 → 13 + 13) until a change of date, time, ticket or headcount re-checks them. Acceptance tests T12
+> and T13 moved to the new numbers. See `DECISIONS.md` 2026-12-09.
+>
 > **v0.7 (2026-11-11): milestones re-ordered.** Milestone 4 ends with everything that works against the fake
 > calendar. A new Milestone 5 (live Outlook and go-live) takes the real Graph gateway, the M365 admin's setup,
 > the completed review sheet and the real take-over. The cloud move becomes Milestone 6, Phase 2 becomes 7.
@@ -48,7 +53,7 @@ There is **no hold state**. An enquiry is either booked or nothing is stored.
 | Rule | Value |
 | --- | --- |
 | Zones | 4, each with its own activity: `A` Tour/Exhibit, `B` Dining, `C` Chef's Table / Dining, `D` Sandart |
-| Capacity per zone | 25 persons; adults and children each count as 1 |
+| Capacity per zone | 30 persons (25 until v0.8); adults and children each count as 1 |
 | Opening hours | 09:00–21:00, every day |
 | Time slots | The day is cut into 30-min slots (24 per zone). Every visit to a zone starts and ends on a slot boundary |
 | Start times | Every 30 min, 09:00–20:30 (24 start times) |
@@ -56,7 +61,7 @@ There is **no hold state**. An enquiry is either booked or nothing is stored.
 | Route | A group visits each zone of **one of its ticket's allowed zone sets** (below) once, for the time shown, **back-to-back with no gaps**, starting at its start time. The app picks **both the zone set and the order** — any that fits. A 60-min visit is one continuous hour in that zone, never split |
 | Visit must end by | 21:00 → latest start: TINGKAT 20:30, CLASSIC 20:00, CLASSIC_CT 19:30, PREMIUM 19:00, PREMIUM_CT 18:00 |
 | No sharing | **A 30-min slot of a zone holds one group at most, whatever its size.** Once a group is in a zone for a slot, that zone is sold out for that slot. Spare seats are never sold to another booking |
-| Groups over 25 | Split into `ceil(N / 25)` sub-groups **as equal in size as possible** (26 → 13 + 13, 40 → 20 + 20, 60 → 20 + 20 + 20). Each sub-group has the same start time and ticket but its own route. A group of 25 or fewer is never split |
+| Groups over 30 | Split into `ceil(N / 30)` sub-groups **as equal in size as possible** (31 → 16 + 15, 40 → 20 + 20, 61 → 21 + 20 + 20). Each sub-group has the same start time and ticket but its own route. A group of 30 or fewer is never split. At most 120 people per booking (4 zones × 30). A booking keeps the split it was made with (bookings from before v0.8 were split by 25) until its date, time, ticket or headcount changes; then it is split again by 30 |
 | Concurrency | Any number of groups may be in the building at once, as long as no zone slot holds two groups. Nothing else (e.g. the Chef's Table) limits it |
 | Minimum group size | None |
 | Booking window | Today up to 6 months ahead (183 days) |
@@ -113,7 +118,7 @@ enumerations as `Literal` types or `StrEnum`, `?` as `X | None`, and `camelCase`
 (e.g. `zoneId` → `zone_id`). JSON field names in the API may stay `camelCase` via Pydantic aliases.
 
 ```
-Zone        { id: 'A'|'B'|'C'|'D', name, capacity: 25, active: boolean }
+Zone        { id: 'A'|'B'|'C'|'D', name, capacity: 30, active: boolean }
 TicketType  { id: 'TINGKAT'|'CLASSIC'|'CLASSIC_CT'|'PREMIUM'|'PREMIUM_CT', name, shortName,
               minutes: 30|60|90|120|180, zoneSets (allowed zone sets and time per zone, §2), priceAdult?, priceChild? }
 Session     { id, date, start (min), type, route: string|null (e.g. 'ABDC'), pinned: boolean,
@@ -134,8 +139,8 @@ PastBooking { id, date, start (min), end (min), people?, type?, typeSource: 'sub
   plans it, it is never written to Outlook, and no business rule is checked against it. It holds no body text,
   phone numbers or email addresses. `type` is null when it can't be told; `typeSource` says how it was found.
 
-- A session is **one group moving through its route**. It belongs to exactly **one booking**. A booking over 25
-  has one session per sub-group (§2 "Groups over 25"). `Session.headcount` = the people in that sub-group.
+- A session is **one group moving through its route**. It belongs to exactly **one booking**. A booking over 30
+  has one session per sub-group (§2 "Groups over 30"). `Session.headcount` = the people in that sub-group.
 - A session with zero confirmed bookings is deleted.
 - Each visit occupies its zone for `[visitStart, visitEnd + turnaroundMinutes)`, the end rounded up to the next
   30-min slot boundary. Turnaround after 21:00 is irrelevant (clip to close).
@@ -207,8 +212,8 @@ Rules, in order:
 3. **New session**: add a floating session and run `assign`. If infeasible → `NOT_POSSIBLE`.
    If feasible: `ACCEPT_COSTLY` when `deadMinutesDelta > 0`, or when `smallGroupWarnBelow > 0 && N <
    smallGroupWarnBelow`; otherwise `ACCEPT_GOOD`.
-4. **Groups over 25** (`N > 25`): open `ceil(N / 25)` new sessions, sizes as equal as possible (§2);
-   feasibility and costliness as in step 3. A booking of ≤ 25 is never split.
+4. **Groups over 30** (`N > 30`): open `ceil(N / 30)` new sessions, sizes as equal as possible (§2);
+   feasibility and costliness as in step 3. A booking of ≤ 30 is never split.
 
 `reason` examples (must be generated, not hard-coded):
 - "Fits (route ADBC) with no unsellable slots."
@@ -252,9 +257,9 @@ Each alternative carries `{ date, start, type, verdict, changeSummary, gainSumma
 
 | Metric | Formula |
 | --- | --- |
-| Seat-hour use | Σ(headcount × session hours) ÷ (100 × 12) (a group is in one zone at a time) |
+| Seat-hour use | Σ(headcount × session hours) ÷ (120 × 12) (4 zones × 30 seats; a group is in one zone at a time) |
 | Zone-hour use | Σ visit hours ÷ (4 × 12) (equals Σ session hours) |
-| Average session fill | mean(headcount ÷ 25) |
+| Average session fill | mean(headcount ÷ 30) |
 | Dead gap hours | deadMinutes ÷ 60 |
 | Revenue per zone-hour | revenue ÷ Σ visit hours (only if prices set) |
 
@@ -434,7 +439,7 @@ the ground truth. Lena's personal calendar is not used.
 4. `--review FILE --commit` applies the corrected CSV:
    - **past** events (before the migration date) → `PastBooking` rows (history);
    - **future** events, 1–100 people → real bookings through the normal enquiry check (groups over 25 split
-     evenly). The existing Outlook event is **taken over in place**: subject rewritten in the new format,
+     evenly; zones held 25 at the take-over, December 2026). The existing Outlook event is **taken over in place**: subject rewritten in the new format,
      the app's layout put above the old body (kept below the divider), booking id attached. No second event is created. Any that don't fit are listed for sales to sort
      out by hand (not forced in, event left unchanged);
    - **future events over 100 people** → not booked (too big for one start time until Phase 2). Listed, so ops
@@ -526,7 +531,7 @@ After the cloud move, the cloud database's own backups replace this section.
 
 ## 6. Milestones (build in this order; each ends green)
 
-Status on 2026-12-09: Milestones 1–5 are done. The app is live on the owner's laptop on the real `operations@`
+Status on 2026-12-09: Milestones 1–5 are done; zones take 30 people since v0.8. The app is live on the owner's laptop on the real `operations@`
 calendar (status report of 2026-12-09), and the user guide is at version 1.0. Milestone 6 starts when a trigger in
 §5.5 is hit.
 
@@ -587,7 +592,7 @@ calendar (status report of 2026-12-09), and the user guide is at version 1.0. Mi
 7. **Phase 2 (only when asked)** — consolidation suggestions, day-of changes (walk-ins, late arrivals), run sheet,
    metrics dashboard. **To do:** suggest splitting a large group across start times (e.g. 60 · CHE → 30 at 10:00 +
    30 at 11:00), and bookings with more than one start time. Until then sales book each part as its own booking.
-   **To do:** groups over 100 (several start times; until then ops blocks the venue with a blackout). Analytics on
+   **To do:** groups over 120 (several start times; until then ops blocks the venue with a blackout). Analytics on
    `PastBooking` history. **To do (if asked):** a manager override to book despite a refusal (e.g. to settle an
    outage clash the customer was already promised).
 
@@ -599,7 +604,7 @@ Defaults: turnaround 0, `smallGroupWarnBelow` 0. "Empty" = no sessions. Times lo
 (`ABCD` = A first). "Full 09:00–11:00" = four PREMIUM sessions at 09:00, which fill every zone slot from 09:00 to
 11:00 (each zone holds a different group in each slot).
 
-These expectations were worked out by hand for the v0.4 rules (2026-11-09). If the engine disagrees with one,
+These expectations were worked out by hand for the v0.4 rules (2026-11-09); T12 and T13 moved to 30 per zone in v0.8. If the engine disagrees with one,
 re-check it by hand and ask the owner before changing either the test or the rule.
 
 | # | Day state | Request | Expected |
@@ -615,8 +620,8 @@ re-check it by hand and ask the owner before changing either the test or the rul
 | T9 | `turnaroundMinutes` 15; one pinned 09:00 · CLASSIC, route `AD` | 09:30 · CLASSIC · 4 | Accepted with route `BA` or `CA`: A is being reset until 09:45 so the group can't start in A at 09:30, and D is in use 09:30–10:00. The reset slots A 09:30–10:00 and D 10:00–10:30 are never counted as dead |
 | T10 | Any | Date 184 days ahead | `NOT_POSSIBLE`, reason mentions the 6-month window |
 | T11 | Two 10:00 · CLASSIC sessions with 1 person each (routes `AD` and `DA`) | 10:00 · CLASSIC · 1 | `NOT_POSSIBLE`, "Zone A is in use 10:00–11:00" (taken zone slots are sold out whatever the group size) |
-| T12 | Empty | 09:00 · PREMIUM · 26 | `ACCEPT_GOOD`, split into 13 + 13 |
-| T13 | Empty | 10:00 · CLASSIC · 60 | `NOT_POSSIBLE`: 3 groups of 20 would each need zone A within the same hour, but A holds only 2 groups per hour. The reason says so and adds "Try booking part of the group at another time." Alternatives include an upgrade (GOOD); which upgrade comes first is not fixed |
+| T12 | Empty | 09:00 · PREMIUM · 31 | `ACCEPT_GOOD`, split into 16 + 15 (26 → 13 + 13 until v0.8) |
+| T13 | Empty | 10:00 · CLASSIC · 61 | `NOT_POSSIBLE`: 3 groups (21 + 20 + 20) would each need zone A within the same hour, but A holds only 2 groups per hour. The reason says so and adds "Try booking part of the group at another time." Alternatives include an upgrade (GOOD); which upgrade comes first is not fixed |
 | T14 | Empty | 20:30 · TINGKAT · 4 | `ACCEPT_GOOD`; route is `B`, `C` or `D` |
 | T15 | Empty | 09:00 · PREMIUM_CT · 10 | Accepted; route has 4 letters, B and C are each one continuous hour, the stay is 09:00–12:00 |
 | T16 | Two pinned TINGKAT sessions in D at 10:00 and 10:30 | 10:00 · CLASSIC · 10 | Accepted; route uses A plus B or C (not D) |
@@ -651,7 +656,7 @@ the dev machine.
 ## 9. Still open (use the defaults; do not block on these)
 
 - Turnaround minutes between sessions → default 0, configurable.
-- Do infants count toward the 25? → default: everyone counts.
+- Do infants count toward the zone capacity? → default: everyone counts.
 - Ticket prices → default none; ranking ignores revenue.
 - Deposits for far-ahead bookings → out of scope.
 - Walk-ins → entered as normal bookings via the Enquiry check.

@@ -84,7 +84,10 @@ ZONE_NAMES: Final[Mapping[str, str]] = {
     "C": "Chef's Table / Dining",
     "D": "Sandart",
 }
-ZONE_CAPACITY: Final = 25
+# People per zone (SPEC §2): 30 since v0.8 (2026-12-09), was 25. Bookings made before keep their split.
+ZONE_CAPACITY: Final = 30
+# The most people one booking can take: every zone full at one start time (4 x 30 = 120).
+MAX_GROUP_SIZE: Final = len(ZONES) * ZONE_CAPACITY
 
 # The zone sets each ticket may use (the app picks one). Each zone in the set is visited once.
 ZONE_SETS: Final[Mapping[TicketType, tuple[str, ...]]] = {

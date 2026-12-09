@@ -17,6 +17,7 @@ from engine.rules import (
     TICKET_NAMES,
     TICKET_SHORT_NAMES,
     TICKET_TYPES,
+    ZONE_CAPACITY,
     TicketType,
 )
 from engine.text import format_time
@@ -99,7 +100,7 @@ class SettingsBody(ApiModel):
     """GET /settings reply and PUT /settings body (SPEC §2). PUT needs every field."""
 
     turnaround_minutes: int = Field(ge=0, le=120, description="Zone reset after each visit")
-    small_group_warn_below: int = Field(ge=0, le=25, description="0 = off")
+    small_group_warn_below: int = Field(ge=0, le=ZONE_CAPACITY, description="0 = off")
     alternative_day_search: int = Field(ge=0, le=30, description="Days either side")
     availability_calendar_days: int = Field(ge=1, le=183, description="Outlook horizon")
     prices: dict[TicketType, PriceIn] | None = Field(description="Per ticket code, or null")
