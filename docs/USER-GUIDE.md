@@ -2,8 +2,8 @@
 
 For everyone who takes bookings or runs the day. Today that is the owner, on the owner's laptop.
 
-*Draft, revised 2026-12-09 for go-live. Please say what is unclear or wrong. This guide is updated with every change
-you can see. The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
+*Version 1.0, 2026-12-09. Please say what is unclear or wrong: the guide is improved from your feedback and updated
+with every change you can see. The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
 
 **The app is live (since early December 2026).** Everything you book, change or cancel in it shows in the real
 `operations@` calendar in Outlook within a minute. There is no practice mode on the owner's laptop: to try

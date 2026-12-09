@@ -39,9 +39,9 @@ calendar (`GRAPH_MODE=real`). The calendar was taken over: 23 bookings (2026-12-
 entries as history. The sweep reads Outlook every 5 minutes; hourly backups go to OneDrive for Business; the app
 starts at sign-in. Status report of 2026-12-09: all healthy.
 
-The M365 admin's setup is complete, and the connection was tried on the test mailbox before `operations@`. Still to
-do in Milestone 5: the user guide (`docs/USER-GUIDE.md`, draft) and 5 Outlook events marked "Needs format" to sort
-out by hand.
+The M365 admin's setup is complete, and the connection was tried on the test mailbox before `operations@`. Milestone 5
+is done, with the user guide at version 1.0 ([docs/USER-GUIDE.md](docs/USER-GUIDE.md)). Open: 5 Outlook events
+marked "Needs format", for the owner once the details are known.
 
 **After pulling Milestone 3R:** run `uv run alembic upgrade head`. Stored zones can't become routes, so every
 existing group becomes unplanned (no route, not pinned) until the day is allocated again. Old example data may not
