@@ -4,10 +4,12 @@
 >
 > **Using the app (booking, Day plan, Outlook): [docs/USER-GUIDE.md](docs/USER-GUIDE.md).**
 
-Helps sales and operations sell Jiak99's 4 zones (up to 25 people each): A Tour/Exhibit, B Dining,
+Helps sales and operations sell Jiak99's 4 zones (up to 30 people each; 25 until 2026-12-09): A Tour/Exhibit, B Dining,
 C Chef's Table / Dining and D Sandart. A group moves through several zones during its stay, 30 min at a time,
 back to back; the order of the zones (its **route**, e.g. `ABDC`) is planned by the app. A 30-min zone slot holds
-one group, however few people are in it. Groups over 25 are split evenly into sub-groups with their own routes.
+one group, however few people are in it. Groups over 30 are split evenly into sub-groups with their own routes
+(at most 120 people per booking); a booking keeps the split it was made with until its date, time, ticket or
+headcount changes.
 
 | Code | Label | Ticket | Zones (the app picks one set and the order) | Length |
 | --- | --- | --- | --- | --- |

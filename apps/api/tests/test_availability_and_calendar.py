@@ -85,7 +85,8 @@ def test_board_follows_new_bookings(client: TestClient) -> None:
 
 def test_board_needs_a_sensible_request(client: TestClient) -> None:
     assert client.get("/api/availability", params={"date": DATE, "n": 0}).status_code == 422
-    assert client.get("/api/availability", params={"date": DATE, "n": 101}).status_code == 422
+    assert client.get("/api/availability", params={"date": DATE, "n": 121}).status_code == 422
+    assert client.get("/api/availability", params={"date": DATE, "n": 120}).status_code == 200
     assert client.get("/api/availability", params={"date": "2026-02-30", "n": 4}).status_code == 422
     assert client.get("/api/availability", params={"date": DATE}).status_code == 422
 
@@ -103,7 +104,7 @@ def test_board_of_a_closed_day(client: TestClient, database: Database) -> None:
 
 
 def test_calendar_shows_every_day_in_the_range(client: TestClient) -> None:
-    book(client, "09:00", "PREMIUM_CT", 25)  # 75 seat-hours
+    book(client, "09:00", "PREMIUM_CT", 30)  # 90 seat-hours
     book(client, "12:00", "CLASSIC", 8, date="2026-12-03")
     response = client.get("/api/calendar", params={"from": "2026-11-30", "to": "2026-12-06"})
     assert response.status_code == 200
@@ -114,8 +115,8 @@ def test_calendar_shows_every_day_in_the_range(client: TestClient) -> None:
 
     first = days[DATE]
     assert first["weekday"] == "Tue"
-    assert (first["bookings"], first["people"]) == (1, 25)
-    assert first["seatHourUse"] == pytest.approx(75 / 1200)
+    assert (first["bookings"], first["people"]) == (1, 30)
+    assert first["seatHourUse"] == pytest.approx(90 / 1440)  # out of 4 zones x 30 seats x 12 h
     assert first["zoneHourUse"] == pytest.approx(3 / 48)
     assert days["2026-12-03"]["people"] == 8
     empty = days["2026-11-30"]
@@ -125,9 +126,9 @@ def test_calendar_shows_every_day_in_the_range(client: TestClient) -> None:
 
 
 def test_calendar_counts_a_big_group_once(client: TestClient) -> None:
-    book(client, "10:00", "PREMIUM", 60)  # 3 zones, 1 booking
+    book(client, "10:00", "PREMIUM", 61)  # 3 sub-groups, 1 booking
     day = client.get("/api/calendar", params={"from": DATE, "to": DATE}).json()["days"][0]
-    assert (day["bookings"], day["people"]) == (1, 60)
+    assert (day["bookings"], day["people"]) == (1, 61)
     assert day["zoneHourUse"] == pytest.approx(6 / 48)
 
 

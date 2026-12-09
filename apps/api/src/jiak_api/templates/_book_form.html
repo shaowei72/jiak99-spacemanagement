@@ -25,10 +25,10 @@
   <input type="hidden" name="start" value="{{ form.start }}">
   <input type="hidden" name="type" value="{{ form.type }}">
   <label>Adults
-    <input type="number" name="adults" value="{{ form.adults }}" min="0" max="100" inputmode="numeric" required>
+    <input type="number" name="adults" value="{{ form.adults }}" min="0" max="{{ max_group_size }}" inputmode="numeric" required>
   </label>
   <label>Children
-    <input type="number" name="children" value="{{ form.children }}" min="0" max="100" inputmode="numeric">
+    <input type="number" name="children" value="{{ form.children }}" min="0" max="{{ max_group_size }}" inputmode="numeric">
   </label>
   <label class="wide">Customer name
     <input type="text" name="name" value="{{ customer.name }}" maxlength="200" required autofocus>

@@ -115,11 +115,40 @@ def test_moving_to_another_date_and_ticket_type(client: TestClient) -> None:
     assert len(client.get("/api/days/2026-12-02").json()["bookings"]) == 1
 
 
-def test_growing_past_25_splits_the_group(client: TestClient) -> None:
+def test_growing_past_30_splits_the_group(client: TestClient) -> None:
     mine = book(client, adults=20)
-    body = client.patch(f"/api/bookings/{mine['id']}", json={"adults": 30}).json()
+    body = client.patch(f"/api/bookings/{mine['id']}", json={"adults": 36}).json()
     sizes = sorted((s["adults"], s["children"]) for s in body["sessions"])
-    assert sizes == [(15, 0), (15, 0)]
+    assert sizes == [(18, 0), (18, 0)]
+
+
+def test_a_split_made_when_a_zone_held_25_is_kept(client: TestClient, database: Database) -> None:
+    """Zones held 25 until 2026-12-09, so a group of 26 booked before was split 13 + 13. It keeps
+    that split through planning and notes-only edits; a new time re-checks it with 30 per zone."""
+    mine = book(client, adults=26)
+    with database.make_session() as db:  # make it look like a booking made under the old rule
+        old = db.get(models.Booking, mine["id"])
+        assert old is not None
+        old.sessions.clear()
+        for _ in range(2):
+            old.sessions.append(
+                models.Session(
+                    date=DATE, start=600, ticket_type="PREMIUM", adults=13, children=0, route=None
+                )
+            )
+        db.commit()
+
+    def sizes() -> list[tuple[int, int]]:
+        body = client.get(f"/api/bookings/{mine['id']}").json()
+        return sorted((s["adults"], s["children"]) for s in body["sessions"])
+
+    assert client.post(f"/api/days/{DATE}/allocate").status_code == 200
+    assert sizes() == [(13, 0), (13, 0)]
+    assert client.patch(f"/api/bookings/{mine['id']}", json={"notes": "Cake"}).status_code == 200
+    assert sizes() == [(13, 0), (13, 0)]
+
+    assert client.patch(f"/api/bookings/{mine['id']}", json={"start": "11:00"}).status_code == 200
+    assert sizes() == [(26, 0)]
 
 
 def test_edit_notes_and_customer_only(client: TestClient) -> None:

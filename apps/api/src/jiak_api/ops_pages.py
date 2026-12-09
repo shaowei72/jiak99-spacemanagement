@@ -21,11 +21,13 @@ from engine.dates import add_days, weekday
 from engine.model import day_of
 from engine.rules import (
     CLOSE,
+    MAX_GROUP_SIZE,
     OPEN,
     TICKET_MINUTES,
     TICKET_NAMES,
     TICKET_SHORT_NAMES,
     TICKET_TYPES,
+    ZONE_CAPACITY,
     ZONE_NAMES,
     ZONES,
     TicketType,
@@ -97,10 +99,10 @@ def board_page(
     errors = []
     people = 1
     if n:
-        if n.isdigit() and 1 <= int(n) <= 100:
+        if n.isdigit() and 1 <= int(n) <= MAX_GROUP_SIZE:
             people = int(n)
         else:
-            errors.append("Group size must be a whole number from 1 to 100.")
+            errors.append(f"Group size must be a whole number from 1 to {MAX_GROUP_SIZE}.")
     board = AvailabilityOut.from_board(overview.board_for(db, date, people, now))
     context = {
         "date": date,
@@ -588,7 +590,9 @@ def ops_day_settings(
 
 SETTING_FIELDS = {
     "turnaroundMinutes": "Turnaround must be a whole number of minutes, 0 to 120.",
-    "smallGroupWarnBelow": "Small-group warning must be a whole number, 0 to 25 (0 = off).",
+    "smallGroupWarnBelow": (
+        f"Small-group warning must be a whole number, 0 to {ZONE_CAPACITY} (0 = off)."
+    ),
     "alternativeDaySearch": "Days searched either side must be a whole number, 0 to 30.",
     "availabilityCalendarDays": "Outlook availability days must be a whole number, 1 to 183.",
 }

@@ -71,7 +71,7 @@ class Customer(Base):
 
 
 class Booking(Base):
-    """One group's booking. It owns one session per sub-group (more than one if over 25)."""
+    """One group's booking. It owns one session per sub-group (more than one if over 30)."""
 
     __tablename__ = "bookings"
 

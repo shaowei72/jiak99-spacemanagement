@@ -141,16 +141,16 @@ def test_a_day_file_path(database_url: str, tmp_path: Path, database: Database) 
     assert sorted((s.adults, s.children) for s in sessions) == [(12, 5), (18, 0)]
 
 
-def test_a_pinned_group_over_25_is_refused(
+def test_a_pinned_group_over_30_is_refused(
     database_url: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     day_file = tmp_path / "bad.json"
     day_file.write_text(
-        '{"2026-12-10": [{"start": "10:00", "type": "PHE", "adults": 30, "route": "ABCD", "pinned": true}]}',
+        '{"2026-12-10": [{"start": "10:00", "type": "PHE", "adults": 36, "route": "ABCD", "pinned": true}]}',
         encoding="utf-8",
     )
     assert seed(database_url, str(day_file)) == 1
-    assert "over 25" in capsys.readouterr().err
+    assert "over 30" in capsys.readouterr().err
 
 
 def test_a_bad_session_in_the_day_file_is_refused(

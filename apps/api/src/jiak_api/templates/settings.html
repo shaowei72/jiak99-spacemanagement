@@ -11,7 +11,7 @@
     <input type="number" name="turnaroundMinutes" value="{{ form.turnaroundMinutes }}" min="0" max="120">
   </label>
   <label>Warn when a group is smaller than (people, 0 = off)
-    <input type="number" name="smallGroupWarnBelow" value="{{ form.smallGroupWarnBelow }}" min="0" max="25">
+    <input type="number" name="smallGroupWarnBelow" value="{{ form.smallGroupWarnBelow }}" min="0" max="{{ zone_capacity }}">
   </label>
   <label>"Another day" alternatives: days searched either side
     <input type="number" name="alternativeDaySearch" value="{{ form.alternativeDaySearch }}" min="0" max="30">

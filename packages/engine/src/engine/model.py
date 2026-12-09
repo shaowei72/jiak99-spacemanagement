@@ -16,7 +16,7 @@ SessionStatus = Literal["open", "locked", "in_progress", "done"]
 class Session:
     """One group moving through its zones (its route), starting at `start`.
 
-    A group over 25 is split into sub-groups, one session each. `adults` and `children` are the
+    A group over ZONE_CAPACITY (30) is split into sub-groups, one session each. `adults` and `children` are the
     people in this session.
     `route` is the zone letters in visiting order, e.g. 'ABDC'. It is None while the session is
     "floating" (the app hasn't fixed an order yet).

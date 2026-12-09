@@ -85,13 +85,13 @@ def test_calendar_shows_six_months_from_this_month(client: TestClient) -> None:
 def test_calendar_colours_a_busy_day_and_shows_locks(client: TestClient) -> None:
     for start in ("09:00", "11:00", "13:00"):
         for name in ("A", "B", "C", "D"):
-            book(client, start, "PREMIUM", 25, f"{start} {name}")
+            book(client, start, "PREMIUM", 30, f"{start} {name}")
     assert client.post(f"/api/days/{DAY}/lock").status_code == 200
     page = client.get("/calendar?start=2026-12").text
     assert "December 2026" in page
     assert "November 2026" not in page
     assert 'class="use3"' in page  # 50% seat-hour use: every zone full 09:00-15:00, of 12 h
-    assert "12 bookings, 300 people" in page
+    assert "12 bookings, 360 people" in page
     assert "🔒" in page
     assert 'href="/ops?date=2026-12-01"' in page
 

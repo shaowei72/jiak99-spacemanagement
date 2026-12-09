@@ -3,7 +3,7 @@
 `check_enquiry` (in enquiry.py) uses this for the request itself and for every alternative.
 
 A zone slot holds one group at most: once a group is in a zone for a slot, that slot is sold
-out, however many seats are left (SPEC §2). Groups over 25 are split evenly into sub-groups,
+out, however many seats are left (SPEC §2). Groups over ZONE_CAPACITY (30) are split evenly into sub-groups,
 each with its own route.
 """
 
@@ -65,7 +65,7 @@ class NewPlacement:
 
 @dataclass(frozen=True)
 class SplitPlacement:
-    """A group over 25 split into sub-groups, e.g. 40 people -> (20, 20), each on its own route."""
+    """A group over 30 split into sub-groups, e.g. 40 people -> (20, 20), each on its own route."""
 
     new_sessions: tuple[int, ...]  # people in each sub-group
     routes: tuple[str, ...]  # the route of each sub-group, in the same order
@@ -164,11 +164,12 @@ def validity_problem(
 def group_sizes(people: int) -> tuple[int, ...]:
     """People per sub-group: as few sub-groups as possible, sizes as equal as possible.
 
-    25 -> (25,), 26 -> (13, 13), 40 -> (20, 20), 27 -> (14, 13). No people -> no sub-groups.
+    With 30 per zone: 30 -> (30,), 31 -> (16, 15), 40 -> (20, 20), 61 -> (21, 20, 20).
+    No people -> no sub-groups.
     """
     if people <= 0:
         return ()
-    count = math.ceil(people / ZONE_CAPACITY)  # 25 people -> 1, 26 people -> 2
+    count = math.ceil(people / ZONE_CAPACITY)  # 30 people -> 1, 31 people -> 2
     base, extra = divmod(people, count)
     return tuple(base + 1 if number < extra else base for number in range(count))
 

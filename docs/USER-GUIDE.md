@@ -2,7 +2,7 @@
 
 For everyone who takes bookings or runs the day. Today that is the owner, on the owner's laptop.
 
-*Version 1.0, 2026-12-09. Please say what is unclear or wrong: the guide is improved from your feedback and updated
+*Version 1.1, 2026-12-09 (30 people per zone). Please say what is unclear or wrong: the guide is improved from your feedback and updated
 with every change you can see. The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
 
 **The app is live (since early December 2026).** Everything you book, change or cancel in it shows in the real
@@ -47,7 +47,7 @@ shortcut). The menu at the top has five pages:
 
 ## 1. How the zones work
 
-Jiak99 has four zones. Each takes up to 25 people and has its own activity:
+Jiak99 has four zones. Each takes up to 30 people and has its own activity:
 
 | Zone | Activity |
 | --- | --- |
@@ -74,9 +74,12 @@ The rules the app keeps to:
   PHE+CT.
 - **One group per zone at a time.** While a group is in a zone, nobody else can use that zone, even if the group
   is small. Spare seats are never sold to another group.
-- **Groups over 25 are split** into equal sub-groups with the same start time and ticket, each with its own
-  route: 26 → 13 + 13, 40 → 20 + 20, 60 → 20 + 20 + 20. Groups of 25 or fewer are never split. Adults and children
-  each count as one person. The most for one booking is 100 people.
+- **Groups over 30 are split** into equal sub-groups with the same start time and ticket, each with its own
+  route: 31 → 16 + 15, 40 → 20 + 20, 61 → 21 + 20 + 20. Groups of 30 or fewer are never split. Adults and children
+  each count as one person. The most for one booking is 120 people.
+- **Bookings made before 9 December 2026** (when a zone took 25) keep their split, e.g. 26 → 13 + 13. If you
+  change such a booking's date, time, ticket or number of people, it is checked again like a new booking and
+  split by 30 (a group of 26 then becomes one group).
 - **Bookings from today up to six months ahead.**
 - **No holds.** An enquiry is either booked or nothing is kept. There are no "soft blocks".
 
@@ -107,7 +110,7 @@ The answer appears under the form, in one of three colours:
 
 
 The line under the answer explains it, for example "Fits (route ADBC) with no unsellable slots" or "Fits, but
-leaves B 20:00–20:30 unsellable". For a group over 25 it also shows the split, e.g. "Split into 2 groups:
+leaves B 20:00–20:30 unsellable". For a group over 30 it also shows the split, e.g. "Split into 2 groups:
 20 + 20 people".
 
 ### Alternatives
@@ -125,7 +128,7 @@ Press its **Book** button to book that one instead.
 
 !["Fits, at a cost" for a PHE+CT at 17:00, with three alternatives: an hour earlier, the day before, or half an hour earlier](images/check-at-a-cost.png)
 
-!["Not possible" for 30 people at 10:00 (two groups of 15 need two D slots), with alternatives](images/check-not-possible.png)
+!["Not possible" for 36 people at 10:00 (two groups of 18 need two D slots), with alternatives](images/check-not-possible.png)
 
 
 ### Times that fit
@@ -255,9 +258,9 @@ In this picture, group 3 was just booked: its bars are dashed and its route show
 
 Under the timeline, the day's figures:
 
-- **Seat-hour use**: how full the building is, counting people (100 seats × 12 hours = 100%);
+- **Seat-hour use**: how full the building is, counting people (4 zones × 30 seats × 12 hours = 100%);
 - **Zone-hour use**: how much zone time is booked, whatever the group size;
-- **Average fill**: on average, how full a group's zone is (25 people = 100%);
+- **Average fill**: on average, how full a group's zone is (30 people = 100%);
 - **Unsellable**: zone hours that can't be sold any more.
 
 ### Groups
@@ -284,7 +287,7 @@ At the bottom of the Day plan:
 
 - **Closed all day**: nothing can be sold on this day;
 - **Blocked times**: times when no zone can be used, one per line, like `14:00-17:00` (e.g. a private event,
-  maintenance, or a group of more than 100 using the whole venue).
+  maintenance, or a group of more than 120 using the whole venue).
 
 Press **Save day settings**. If the bookings already made on that day would no longer fit, the app refuses and
 says why: move or cancel those bookings first.

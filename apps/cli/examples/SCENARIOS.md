@@ -24,8 +24,8 @@ Run them all with `uv run scenarios` (or `uv run scenarios --show S11` for one i
   | PHE | A, B, C, D | 2 h |
   | PHE+CT | A 30 min, B 1 h, C 1 h, D 30 min | 3 h |
 
-- A 30-min zone slot holds one group at most, however few people are in it. Groups over 25 are split evenly
-  (26 → 13 + 13, 40 → 20 + 20), each sub-group with its own route.
+- A 30-min zone slot holds one group at most, however few people are in it. Groups over 30 are split evenly
+  (31 → 16 + 15, 40 → 20 + 20), each sub-group with its own route.
 - Every ticket except Tingkat visits zone A, so **zone A is the bottleneck**: it holds 2 groups per hour.
 - A free slot that no ticket except Tingkat could still use is "unsellable" (dead); a booking that adds dead slots
   is COSTLY.
@@ -41,7 +41,7 @@ Run them all with `uv run scenarios` (or `uv run scenarios --show S11` for one i
 | --- | --- |
 | Day load | quiet · lunch peak · fragmented · sold out |
 | Route planning | all floating · fully locked by ops (every route pinned) |
-| Group size | small (below the warning size) · up to 25 · 26 (first split) · 30 · 40 · 60 · 75 |
+| Group size | small (below the warning size) · up to 30 · 31 (first split) · 36 · 40 · 61 · 75 |
 | Room vs groups needed | **exactly enough** · **one short** (zone A per hour, zone slots per start) |
 | Taken zone slots with spare seats | small groups, so spare seats exist but must not be sold |
 | Start time | 09:00 (opening) · midday · near closing (19:00–19:30) · off the 30-min grid (10:15) |
@@ -130,7 +130,7 @@ Labels: Tingkat, CHE = Classic, CHE+CT = Classic + Chef's Table, PHE = Premium, 
 | ID | Date | Enquiry | What it tests | Expected verdict | Expected detail |
 | --- | --- | --- | --- | --- | --- |
 | S01 | Tue 12-01 | 12:00 PHE, 11 | Spare seats in taken zone slots aren't sold: own route | GOOD | one group |
-| S02 | Tue 12-01 | 12:00 PHE, 30 | Split evenly; zone A then full 12:00–14:00 | GOOD | "split into 2 groups (15 + 15)" |
+| S02 | Tue 12-01 | 12:00 PHE, 36 | Split evenly; zone A then full 12:00–14:00 | GOOD | "split into 2 groups (18 + 18)" |
 | S03 | Tue 12-01 | 10:00 PHE, 10 | The hour before is still sellable (e.g. by a Classic) | GOOD | no alternatives |
 | S04 | Tue 12-01 | 15:00 CHE+CT, 4 (warning below 6) | Small-group warning | COSTLY | "only 4 people" |
 | S05 | Tue 12-01 | 19:30 PHE, 8 | Ends after closing time; no Classic offered (downgrade) | NOT POSSIBLE | "21:00 close"; first option: 19:00 PHE |
@@ -138,24 +138,24 @@ Labels: Tingkat, CHE = Classic, CHE+CT = Classic + Chef's Table, PHE = Premium, 
 | S07 | 2027-06-02 | 10:30 PHE, 10 | Last day of the 6-month window | GOOD | |
 | S08 | 2027-06-03 | 10:30 PHE, 10 | One day beyond the window | NOT POSSIBLE | "6-month" |
 | S09 | 2026-11-30 | 10:30 PHE, 10 | Date in the past | NOT POSSIBLE | "in the past" |
-| S10 | Wed 12-02 | 12:30 CHE, 7 | The 7-person group's 18 spare seats can't be sold | NOT POSSIBLE | "Zone A is in use 12:30–13:30" |
+| S10 | Wed 12-02 | 12:30 CHE, 7 | The 7-person group's 23 spare seats can't be sold | NOT POSSIBLE | "Zone A is in use 12:30–13:30" |
 | S11 | Wed 12-02 | 12:00 CHE, 10 | Zone A full at lunch; an hour earlier fits | NOT POSSIBLE | "Zone A is in use 12:00–13:00"; first option: 11:00 CHE |
 | S12 | Wed 12-02 | 17:30 PHE, 3 | Small group gets its own route; nothing better exists | GOOD | one group; no alternatives |
 | S13 | Thu 12-03 | 12:00 CHE, 8 | Fits between groups | GOOD | one group |
 | S14 | Tue 12-01 | 13:00 CHE, 6 (turnaround 15) | Resets leave no A slot for 1 h; 1.5 h reaches A at 14:00 | NOT POSSIBLE | "Zone A is in use 13:00–14:00"; first option: 13:00 CHE+CT |
 | S15 | Fri 12-04 | 11:30 CHE, 4 | Pinned routes take zone A 11:30–12:30 | NOT POSSIBLE | "Zone A is in use 11:30–12:30" |
 | S16 | Fri 12-04 | 11:00 PHE, 10 | Fits around pinned routes; A only free at 11:00 | GOOD | one group; route starts in A |
-| S17 | Sat 12-05 | 13:00 PHE, 8 adults + 2 children | Sold out, though the 10-person group has 15 spare seats | NOT POSSIBLE | "Zones A, B, C and D are in use 13:00–15:00" |
+| S17 | Sat 12-05 | 13:00 PHE, 8 adults + 2 children | Sold out, though the 10-person group has 20 spare seats | NOT POSSIBLE | "Zones A, B, C and D are in use 13:00–15:00" |
 | S18 | Sat 12-05 | 13:00 PHE, 11 | Sold out: nearest day offered | NOT POSSIBLE | first option: Sun 13:00 PHE |
 | S19 | Sat 12-05 | 15:00 CHE+CT, 5 | Sold out: nearest day, not a switch to Classic | NOT POSSIBLE | first option: Sun 15:00 CHE+CT |
 | S20 | Sun 12-06 | 10:00 PHE, 15 | Takes the last free slot in every zone 10:00–12:00 | GOOD | one group |
-| S21 | Sun 12-06 | 10:00 PHE, 26 | Needs 2 groups, room for 1 | NOT POSSIBLE | "Zone A has room for only 1 group in 10:00–12:00"; first option: Mon 10:00 PHE |
+| S21 | Sun 12-06 | 10:00 PHE, 31 | Needs 2 groups, room for 1 | NOT POSSIBLE | "Zone A has room for only 1 group in 10:00–12:00"; first option: Mon 10:00 PHE |
 | S22 | Sun 12-06 | 09:00 CHE, 75 | 3 groups need A within one hour; A holds 2 | NOT POSSIBLE | "Zone A has room for only 2 groups in 09:00–10:00" |
 | S23 | Sun 12-06 | 13:00 PHE, 40 | Split around the 14:00 Classic group | GOOD | "split into 2 groups (20 + 20)" |
 | S24 | Mon 12-07 | 13:00 PHE, 10 | Runs into the private event | NOT POSSIBLE | "14:00–17:00 blackout"; first option: 12:00 PHE |
 | S25 | Mon 12-07 | 17:00 CHE+CT, 6 | Right after the private event | GOOD | one group |
 | S26 | Tue 12-08 | 12:00 PHE, 10 | Closed day | NOT POSSIBLE | "closed"; first option: Wed 12-09 12:00 PHE |
-| S27 | Tue 12-01 | 12:00 PHE, 60 | 3 groups, zone A has room for 2 | NOT POSSIBLE | "Zone A has room for only 2 groups in 12:00–14:00" |
+| S27 | Tue 12-01 | 12:00 PHE, 61 | 3 groups, zone A has room for 2 | NOT POSSIBLE | "Zone A has room for only 2 groups in 12:00–14:00" |
 | S28 | Fri 12-04 | 19:00 CHE, 8 | Classic strands B and C at the end of the day; upgrade fills them | COSTLY | "B 20:00–20:30 and C 20:30–21:00"; first option: 19:00 PHE |
 | S29 | Fri 12-04 | 19:00 CHE+CT, 8 | PHE would fill the evening but drops the Chef's Table: not offered | COSTLY | "C 20:30–21:00"; first option: Thu 19:00 CHE+CT; options exclude 19:00 PHE |
 | S30 | Wed 12-02 | 13:00 Tingkat, 4 | B, C and D full; other times offered, never another ticket in its place | NOT POSSIBLE | "Zones B, C and D are in use at 13:00"; first option: 14:00 Tingkat |

@@ -52,10 +52,10 @@
     </select>
   </label>
   <label>Adults
-    <input type="number" name="adults" value="{{ form.adults }}" min="0" max="100" inputmode="numeric" required>
+    <input type="number" name="adults" value="{{ form.adults }}" min="0" max="{{ max_group_size }}" inputmode="numeric" required>
   </label>
   <label>Children
-    <input type="number" name="children" value="{{ form.children }}" min="0" max="100" inputmode="numeric">
+    <input type="number" name="children" value="{{ form.children }}" min="0" max="{{ max_group_size }}" inputmode="numeric">
   </label>
   <label class="wide">Customer name
     <input type="text" name="name" value="{{ form.name }}" maxlength="200" required>
