@@ -2,8 +2,12 @@
 
 For everyone who takes bookings or runs the day. Today that is the owner, on the owner's laptop.
 
-*First draft, 2026-12-08. Please say what is unclear or wrong. This guide is updated with every change you can see.
-The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
+*Draft, revised 2026-12-09 for go-live. Please say what is unclear or wrong. This guide is updated with every change
+you can see. The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
+
+**The app is live (since early December 2026).** Everything you book, change or cancel in it shows in the real
+`operations@` calendar in Outlook within a minute. There is no practice mode on the owner's laptop: to try
+something out, check it, but don't press **Book**.
 
 The app answers one question: **can we take this group, and where does it go?** It checks every enquiry against
 the zones before anything is booked, plans each group's way through the zones, and keeps the Outlook calendar
@@ -162,6 +166,8 @@ between, it says **No longer fits** and books nothing. Offer an alternative.
 
 **Back to the check** returns to the answer without booking.
 
+**Checking costs nothing.** Only **Book** stores anything or touches Outlook, so check as often as you like.
+
 ---
 
 ## 3. Bookings
@@ -176,6 +182,12 @@ between, it says **No longer fits** and books nothing. Offer an alternative.
 
 Press **Find**; **Reset** clears the filters. Click a customer's name to open the booking, or **Day plan** next
 to a date to see that day.
+
+**Bookings from before the app.** When the app took over the Outlook calendar (early December 2026), the future
+bookings that were complete became app bookings: they are in this list, and their Outlook events kept the old text
+below the line `── Before the app ──`. Earlier visits were kept as history for later figures; they aren't in this
+list. Look them up in Outlook. Future entries the app couldn't read (no headcount or ticket, for example) are not
+in the app: see [Sorting out a marked event](#sorting-out-a-marked-event).
 
 ![The Bookings list for one day: time, ticket, people, customer, status and an Edit link](images/bookings-list.png)
 
@@ -361,12 +373,35 @@ Outlook, the app notices within about five minutes:
 
 Meetings and other events that aren't bookings are left alone.
 
+### Sorting out a marked event
+
+The app never books something it can't read or that doesn't fit. Such an event is **not in the app**: its zones
+look free in the app, so someone could sell them. Sort out marked events soon. In Outlook, search the
+`operations@` calendar for the category, open each event and read the note at the top.
+
+**Needs format** (the app couldn't read it):
+
+1. Is it a booking at all? If not (a meeting, a site visit), leave it. The app doesn't look at it again unless
+   its date, time or subject changes.
+2. If it is, find the details: ticket, start time, adults and children, customer. They are often in the text
+   below the note.
+3. Either **book it in the app** (Check and book, then **Book**) and then **delete the Outlook event**, so the
+   booking isn't there twice; or **retype the event's subject** in the format of
+   [When the app is down](#10-when-the-app-is-down), e.g. `[PHE] 11:00 · 10A 2C · Tan family`. Within about five
+   minutes the app checks it and books it, and the event becomes the booking's event, with the old text kept
+   below the line.
+
+**Conflict** (it doesn't fit): the note says why and what would fit instead. Agree a new time with the customer,
+then book or change it **in the app**. A Conflict on a hand-typed event: delete that event once it is booked in
+the app. A Conflict on an app event: the booking itself was kept as it was; the note goes away with its next change.
+
 ---
 
 ## 9. The yellow warning bar
 
 A yellow bar across the top of every page means something needs attention. Bookings in the app are safe either
-way. It checks again every minute and goes away by itself once things are fine.
+way. It checks again every minute and goes away by itself once things are fine. A short internet drop can bring it
+up for a few minutes; that is nothing to worry about if it goes away again.
 
 | The bar says | Meaning | What to do |
 | --- | --- | --- |

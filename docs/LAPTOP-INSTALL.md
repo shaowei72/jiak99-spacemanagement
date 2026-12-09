@@ -13,13 +13,17 @@ one user, the app reachable from this laptop only, data in a small SQLite databa
 | B | Install the app and check it works | **Now** |
 | C | Try it out with practice data | **Now** |
 | D | Start and stop it, keep it up to date, fix common problems | **Now** |
-| E | Laptop setup: auto-start, your name in the history, hourly backups, a trial restore | **Now** |
-| F | Go-live: the Outlook connection, the calendar take-over, real bookings | **Later**, with Milestone 5 |
+| E | Laptop setup: auto-start, your name in the history, hourly backups, a trial restore | Done on the owner's laptop |
+| F | Go-live: the Outlook connection, the calendar take-over, real bookings | Done (early December 2026) |
 | G | If the laptop is lost, stolen or broken | Keep with the business papers |
 
-> **Don't take real bookings in the app yet.** Until part F is done, the app writes to a practice stand-in for
-> Outlook, not to the real `operations@` calendar. Keep booking in Outlook as today. Everything you enter now is
-> practice data and is wiped at go-live (step F2).
+> **The app is live (since early December 2026).** On the owner's laptop it writes to the real `operations@`
+> calendar: every booking, change and cancellation shows in Outlook within a minute. Book in the app; type into
+> Outlook only when the app is down (`USER-GUIDE.md` section 10).
+>
+> **On the live laptop, never** load practice data (part C), wipe the database (step F2), take over the calendar a
+> second time (F4) or try a restore (E4) just to practise. Parts A–C and E–F stay here for a **replacement**
+> laptop (part G) and as a record of how this one was set up. Everyday use: parts D and G.
 
 **You need:** the laptop with Windows 10 or 11, an administrator login on it, internet for about 15 minutes,
 and this guide. **Time:** about 45 minutes.
@@ -209,6 +213,10 @@ part E adds auto-start, start it with step B6 each time.)
 
 ## Part C: Try it out with practice data
 
+> **Not on the live laptop.** Practice bookings would go into the real database and, from there, into the real
+> `operations@` calendar. Do part C only on a laptop that isn't connected to Outlook yet (`GRAPH_MODE` not set to
+> `real`), and wipe the data afterwards (F2).
+
 Everything here is practice and is wiped at go-live.
 
 ### C1. Load the sample week (optional) ☐
@@ -230,8 +238,8 @@ This adds sample bookings for 1–8 December 2026 (if that week is still ahead).
 | **Calendar** | The next 6 months; busier days are darker |
 | **Settings** | The business settings (turnaround etc.) |
 
-A yellow bar at the top of the page means the app has a problem reaching Outlook. During practice it should not
-appear.
+A yellow bar at the top of the page means something needs attention (user guide, section 9). During practice it
+should not appear.
 
 ---
 
@@ -278,6 +286,8 @@ app again with D1 and pass the message on.
 | Yellow bar: "Backup failed" or "No backup since ..." | Check OneDrive for Business is signed in and running (cloud icon by the clock), and that the backup folder exists |
 | Yellow bar: "Restored from backup ..." | Open the after-restore list it links to (G5) |
 | Another yellow bar | Read it: it says what is wrong with the Outlook link. Note it down and pass it on |
+| Update stops at `git pull`: "untracked working tree files would be overwritten", naming `status-jiak99.ps1` | A copy of the status script was put in by hand before it became part of the app. Delete that one file (`Remove-Item "$env:JIAK_APP_DIR\scripts\windows\status-jiak99.ps1"`), then run the update again: it brings the script back |
+| Events in Outlook with the category **Needs format** or **Conflict** | The app couldn't book them: read the note at the top of the event and see the user guide, section 8 |
 | The app didn't start after signing in | Run start (D1) and read what it says; the logs are in `%LOCALAPPDATA%\Jiak99\logs` |
 | Anything else | Copy the red text from PowerShell (select it, right-click) and pass it on, with a status report (D4) |
 
@@ -304,9 +314,10 @@ Red PowerShell-style lines from `git` or `uv` in the report are normal in Window
 
 ---
 
-## Part E: Laptop setup: auto-start, your name, backups (now)
+## Part E: Laptop setup: auto-start, your name, backups
 
-Do this once parts A–C are done. Everything is still practice data until part F.
+Done on the owner's laptop. Kept for a replacement laptop (part G). Do this once parts A–C are done; everything is
+still practice data until part F.
 
 ### E1. Check OneDrive for Business ☐
 
@@ -353,7 +364,8 @@ one per day for 30 days.
 
 ### E4. Try a restore ☐
 
-A backup is only useful if it can be put back. Try it once now, with the practice data:
+A backup is only useful if it can be put back. Try it once, **with practice data only**, before go-live (on a live
+laptop a restore is for real: part G):
 
 ```powershell
 cd $env:JIAK_APP_DIR
@@ -372,7 +384,12 @@ delete it once all is well. Write the date of this test on the record sheet.
 
 ---
 
-## Part F: Go-live with Outlook (later, not yet possible)
+## Part F: Go-live with Outlook
+
+**Done on the owner's laptop (early December 2026):** the app reads and writes `operations@`, the calendar was taken
+over (23 bookings; 297 earlier entries kept as history) and bookings are taken in the app. Kept as a record, and
+for a replacement laptop, which needs only F3 with the new secret (G3). **Never repeat F2 or F4 on the live
+laptop:** F2 deletes every booking.
 
 These steps need the M365 admin's setup. F3 and F4 have their own sections below the table.
 
@@ -503,4 +520,4 @@ Fill in by hand and keep with the business papers (not in the laptop bag).
 | Version installed (`git log -1 --oneline` in the app folder) | |
 | M365 admin (name, how to reach) | |
 | Trial restore done (E4), date | |
-| Go-live date (part F) | |
+| Go-live date (part F) | early December 2026 (take-over: 23 bookings, 297 history) |
