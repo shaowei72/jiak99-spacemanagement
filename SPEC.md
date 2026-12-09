@@ -527,7 +527,8 @@ After the cloud move, the cloud database's own backups replace this section.
 ## 6. Milestones (build in this order; each ends green)
 
 Status on 2026-12-09: Milestones 1–4L are done. Milestone 5 is mostly done: the app is live on the owner's laptop
-on the real `operations@` calendar (status report of 2026-12-09); the user guide and a few loose ends are left.
+on the real `operations@` calendar (status report of 2026-12-09); the user guide and 5 "Needs format" events are
+left.
 
 1. **Engine** — section 4 complete with the acceptance tests in section 7. No I/O.
    *Done (2026-11-08, in `main`).*
@@ -557,19 +558,19 @@ on the real `operations@` calendar (status report of 2026-12-09); the user guide
    - the **M365 admin's setup**, from the checklist in `README.md` ("What the Microsoft 365 admin will need to
      do"; send the admin its link): the app registration
      (`Calendars.ReadWrite`, application), access limited to the Jiak99 mailboxes, a test mailbox, a client secret
-     and its expiry date, the Outlook categories, calendar access for staff. *Done enough to go live (by
-     2026-12-08): the app signs in and reads and writes `operations@`; the secret's expiry date is set (2028-11-21).
-     Calendar unpublished 2026-11-10 (step 6). To confirm with the admin: access limited to the Jiak99 mailboxes
-     (step 4).*
+     and its expiry date, the Outlook categories, calendar access for staff. *Done (by
+     2026-12-08), incl. access limited to the Jiak99 mailboxes (step 4) and the calendar unpublished (step 6,
+     2026-11-10); the secret's expiry date is set (2028-11-21).*
    - the **real Graph gateway** behind `GRAPH_MODE=real` (incl. `import-outlook --from-graph`), tested against the
      test mailbox before `operations@`. *Done (in `main` 2026-11-13); runs on `operations@` with the sweep every 5
-     minutes. Not confirmed: whether the trial on the test mailbox (`outlook-check --write-test`) was run first.*
+     minutes. The trial on the test mailbox (`outlook-check --write-test`) was run first.*
    - the **review sheet completed** by the owner (the rows marked "fill in"), from a fresh export of the calendar
-     close to go-live, with corrections already made on an earlier sheet carried over (matched by event id);
+     close to go-live, with corrections already made on an earlier sheet carried over (matched by event id).
+     *Done: the "fill in" rows (29 on 2026-11-10) are settled.*
    - the **real take-over** (rehearse, then `--commit`) and **go-live** (guide part F). *Done (early December
      2026): 23 bookings taken over in place (2026-12-07 to 2027-03-16), 297 rows of history in `past_bookings`;
      hourly backups to OneDrive for Business and auto-start running. Left: 5 Outlook events marked "Needs format"
-     to sort out by hand, and the old sheet's "fill in" rows not accounted for yet (29 on 2026-11-10).*
+     to sort out by hand (user guide §8, "Sorting out a marked event").*
    - **In progress** (first draft 2026-12-08, revised for go-live 2026-12-09): the **user guide**, `docs/USER-GUIDE.md`: one guide for every user, in plain language (today the
      owner is the only user, taking bookings and running the day). Check and book (the verdicts, alternatives,
      customer details, Notes incl. tables pasted from Excel); Bookings (find, edit, cancel, no-show); Day plan

@@ -39,9 +39,9 @@ calendar (`GRAPH_MODE=real`). The calendar was taken over: 23 bookings (2026-12-
 entries as history. The sweep reads Outlook every 5 minutes; hourly backups go to OneDrive for Business; the app
 starts at sign-in. Status report of 2026-12-09: all healthy.
 
-Still to do in Milestone 5: the user guide (`docs/USER-GUIDE.md`, draft), 5 Outlook events marked "Needs format"
-to sort out by hand, accounting for the old sheet's "fill in" rows, and confirming with the M365 admin that step 4
-below is done. Not confirmed: whether the trial on the test mailbox was run before going live.
+The M365 admin's setup is complete, and the connection was tried on the test mailbox before `operations@`. Still to
+do in Milestone 5: the user guide (`docs/USER-GUIDE.md`, draft) and 5 Outlook events marked "Needs format" to sort
+out by hand.
 
 **After pulling Milestone 3R:** run `uv run alembic upgrade head`. Stored zones can't become routes, so every
 existing group becomes unplanned (no route, not pinned) until the day is allocated again. Old example data may not
@@ -348,10 +348,9 @@ PostgreSQL 17.
 
 ## What the Microsoft 365 admin will need to do
 
-**Done enough to go live** (by 2026-12-08): the app signs in and reads and writes `operations@`. Step 6 was done on
-2026-11-10. Still to confirm with the admin: step 4 (the app limited to the Jiak99 mailboxes, checked with the
-commands there). The steps stay here for a new secret (before 2028-11-21, or at once if the laptop is lost:
-`docs/LAPTOP-INSTALL.md` G1) and for step 8.
+**Done** (by 2026-12-08, step 6 on 2026-11-10): the app signs in and reads and writes `operations@`, and reaches
+only the Jiak99 mailboxes (step 4). The steps stay here for a new secret (before 2028-11-21, or at once if the
+laptop is lost: `docs/LAPTOP-INSTALL.md` G1) and for step 8.
 
 A one-off job of about an hour, for Milestone 5 (the real Outlook connection, SPEC §5.4 and §6). Send the admin
 the link to this section. In the commands, replace `<domain>` with the company's email domain, `<owner>` with
