@@ -47,7 +47,11 @@ Outlook (Microsoft 365) is the user layer. **Read `SPEC.md` before any work — 
   test event: test mailbox first)
 - `uv run anonymise-ics REAL.ics packages/graph/tests/fixtures/operations-anon.ics` — anonymised test copy (owner
   reads it before committing; never commit the real file)
+- `uv run --with playwright python scripts/screenshots.py` — remake the pictures in `docs/images/` for
+  `docs/USER-GUIDE.md` from sample data (Edge, throwaway database, fixed clock); look at them before committing
 - `uv run backup [--to FOLDER]` — back up the SQLite database now; `uv run restore FILE` — put a backup back (app
   stopped; Outlook sync paused until resumed at `/restore-check`)
 - `scripts\windows\*.ps1` — the owner's laptop: setup (`-RestoreNewest`), start, stop, install-autostart, update
   (Windows PowerShell 5.1; guide in `docs/LAPTOP-INSTALL.md`)
+- `scripts\windows\status-jiak99.ps1` — read-only status report from the owner's laptop (Run with PowerShell; writes
+  `jiak99-status.txt` to the Desktop; guide D4). Keep it read-only and free of secrets.

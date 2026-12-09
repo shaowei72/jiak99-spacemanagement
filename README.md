@@ -1,6 +1,8 @@
 # Jiak99 zone capacity app
 
 > **Running a demo on another PC? Follow [DEMO.md](DEMO.md).**
+>
+> **Using the app (booking, Day plan, Outlook): [docs/USER-GUIDE.md](docs/USER-GUIDE.md).**
 
 Helps sales and operations sell Jiak99's 4 zones (up to 25 people each): A Tour/Exhibit, B Dining,
 C Chef's Table / Dining and D Sandart. A group moves through several zones during its stay, 30 min at a time,
@@ -32,10 +34,14 @@ app → Outlook, the one-off take-over, Outlook → app with the fail-back, the 
 Milestone 4L (the owner's laptop: SQLite safeguards, backups and restore, Windows scripts, tests on GitHub).
 Milestones 4 and 4L were merged into `main` on 2026-11-11.
 
-In progress: Milestone 5, live Outlook and go-live. Built (in `main`): carrying review-sheet corrections
-over, the real Microsoft Graph connection with `uv run outlook-check`, and `import-outlook --from-graph`, all
-tested against stand-ins. Still to do: the M365 admin's setup, the trial on the test mailbox, the completed review
-sheet, the real take-over, and the user guide (`docs/USER-GUIDE.md`, one guide for every user; SPEC §6).
+**Live since early December 2026** (Milestone 5): the app runs on the owner's laptop against the real `operations@`
+calendar (`GRAPH_MODE=real`). The calendar was taken over: 23 bookings (2026-12-07 to 2027-03-16) and 297 earlier
+entries as history. The sweep reads Outlook every 5 minutes; hourly backups go to OneDrive for Business; the app
+starts at sign-in. Status report of 2026-12-09: all healthy.
+
+The M365 admin's setup is complete, and the connection was tried on the test mailbox before `operations@`. Milestone 5
+is done, with the user guide at version 1.0 ([docs/USER-GUIDE.md](docs/USER-GUIDE.md)). Open: 5 Outlook events
+marked "Needs format", for the owner once the details are known.
 
 **After pulling Milestone 3R:** run `uv run alembic upgrade head`. Stored zones can't become routes, so every
 existing group becomes unplanned (no route, not pinned) until the day is allocated again. Old example data may not
@@ -216,8 +222,9 @@ development and the tests run.
 
 ### Switching on the real Outlook connection
 
-Once the M365 admin has handed over the values (below, step 7), set them as Windows settings (on the laptop: guide
-step F3) and check the connection **on the test mailbox first**:
+Done on the owner's laptop. For a replacement laptop or a new secret: once the M365 admin has handed over the values
+(below, step 7), set them as Windows settings (on the laptop: guide step F3) and check the connection **on the test
+mailbox first**:
 
 | Setting | Value |
 | --- | --- |
@@ -242,6 +249,8 @@ and tries again; other problems show in the warning banner and in the app's log.
 
 ### When the app is down (for staff)
 
+(Also in the user guide, [docs/USER-GUIDE.md](docs/USER-GUIDE.md) section 10.)
+
 Outlook keeps working when the app doesn't (laptop off or asleep, or a fault), and every booking is in it.
 
 1. **Look** at bookings in the Bookings calendar as usual.
@@ -257,6 +266,9 @@ When the app is back it takes all of this in, oldest first. Anything that doesn'
 with the reason at the top of the event: sort those out with the customer.
 
 ### Taking over the existing calendar (once)
+
+**Done in early December 2026** (23 bookings, 297 history rows). Kept as a record; running `--commit` again is safe
+(rows already taken over are skipped) but shouldn't be needed.
 
 The calendar already holds the bookings typed by hand since 2026-10-08. Once the real connection works, the
 take-over can read it straight from Outlook:
@@ -335,6 +347,10 @@ Tests run on GitHub for every push (`.github/workflows/ci.yml`): everything on S
 PostgreSQL 17.
 
 ## What the Microsoft 365 admin will need to do
+
+**Done** (by 2026-12-08, step 6 on 2026-11-10): the app signs in and reads and writes `operations@`, and reaches
+only the Jiak99 mailboxes (step 4). The steps stay here for a new secret (before 2028-11-21, or at once if the
+laptop is lost: `docs/LAPTOP-INSTALL.md` G1) and for step 8.
 
 A one-off job of about an hour, for Milestone 5 (the real Outlook connection, SPEC §5.4 and §6). Send the admin
 the link to this section. In the commands, replace `<domain>` with the company's email domain, `<owner>` with

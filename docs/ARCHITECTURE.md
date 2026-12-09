@@ -2,7 +2,7 @@
 
 A high-level overview for a developer joining the project (state on 2026-11-11: Milestones 1–4L done, SPEC v0.7).
 `SPEC.md` is the contract, `DECISIONS.md` says why things are as they are, `docs/ENGINE.md` explains the route
-planner, `docs/LAPTOP-INSTALL.md` how it runs on the owner's laptop.
+planner, `docs/LAPTOP-INSTALL.md` how it runs on the owner's laptop, `docs/USER-GUIDE.md` how people use it.
 
 ## In one paragraph
 
@@ -99,6 +99,7 @@ write anything still waiting ─▶ read today … +6 months from Outlook
 | `uv run anonymise-ics` | api | Make an anonymised test copy of a calendar file |
 | `uv run backup`, `uv run restore` | api | Back up now; put a backup back |
 | `scripts\windows\*.ps1` | — | The owner's laptop: setup, start, stop, auto-start, update |
+| `scripts\windows\status-jiak99.ps1` | — | The owner's laptop: read-only status report to pass on (guide D4) |
 
 ## Where it runs
 
