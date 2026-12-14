@@ -25,11 +25,11 @@ def test_busy_day_answers_like_the_check_cli(
     database_url: str, database: Database, client: TestClient
 ) -> None:
     assert seed(database_url) == 0  # busy-day.json is the default
-    # Same enquiry as `uv run check 2026-12-01 09:00 PREMIUM 10`: zones A and B are full.
+    # Same enquiry as `uv run check 2026-12-01 09:00 PREMIUM 10`: zones A, B and D are full.
     params = {"date": "2026-12-01", "start": "09:00", "type": "PREMIUM", "adults": 10}
     body = client.get("/api/enquiries/check", params=params).json()
     assert body["verdict"] == "NOT_POSSIBLE"
-    assert body["reason"] == "Zones A and B are in use 09:00–11:00."
+    assert body["reason"] == "Zones A, B and D are in use 09:00–11:00."
 
     day = client.get("/api/days/2026-12-01").json()
     assert len(day["bookings"]) == 7

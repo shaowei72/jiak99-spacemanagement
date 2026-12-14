@@ -111,15 +111,15 @@ def test_ops_page_draws_each_visit_of_a_route(client: TestClient) -> None:
     # Group 1 is drawn once in every zone it visits, labelled with its number.
     for zone in "ABCD":
         assert f"1: PHE · Tan family · 18 people · zone {zone} " in page.text
-    assert page.text.count("2: CHE · Lim office · 10 people · zone ") == 2
+    assert page.text.count("2: CHE · Lim office · 10 people · zone ") == 3  # e.g. A, B and D
     assert "(suggested)" in page.text  # not allocated yet
     assert "floating" in page.text
     assert "Seat-hour use" in page.text
 
 
 def test_ops_page_shades_unsellable_slots(client: TestClient) -> None:
-    # SPEC T6: three pinned Premium groups at 19:00 and a Classic leave B 20:00-20:30 and
-    # C 20:30-21:00 free, but no ticket except Tingkat can use them.
+    # SPEC T6: three pinned Premium groups at 19:00 and a Classic leave C 20:30-21:00 free,
+    # but no ticket except Tingkat can use it.
     for route in ("ABCD", "BCDA", "CDAB"):
         session_id = book(client, "19:00", "PREMIUM", 10, f"Evening {route}")["sessions"][0]["id"]
         assert (
@@ -128,8 +128,8 @@ def test_ops_page_shades_unsellable_slots(client: TestClient) -> None:
         )
     book(client, "19:00", "CLASSIC", 5, "Late Classic")
     page = client.get(f"/ops?date={DAY}").text
-    assert "Unsellable 20:00–20:30" in page
     assert "Unsellable 20:30–21:00" in page
+    assert "Unsellable 20:00–20:30" not in page
 
 
 def test_allocate_stores_routes_and_comes_back(client: TestClient) -> None:

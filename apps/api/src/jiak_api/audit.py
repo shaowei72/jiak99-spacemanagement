@@ -47,6 +47,7 @@ def booking_snapshot(booking: models.Booking) -> dict[str, Any]:
             "company": booking.customer.company,
         },
         "notes": booking.notes,
+        "ruleSet": booking.rule_set,
         "sessions": [
             {"id": s.id, "adults": s.adults, "children": s.children, "route": s.route}
             for s in booking.sessions

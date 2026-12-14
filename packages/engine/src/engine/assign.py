@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 
 from engine.budget import SearchBudget
 from engine.model import Blackout, Session, Settings
-from engine.rules import CLOSE, GRID, OPEN, ROUTES, SLOTS_PER_DAY, TICKET_MINUTES, is_valid_route
+from engine.rules import CLOSE, GRID, OPEN, ROUTES, SLOTS_PER_DAY, is_valid_route, routes_for
 from engine.timeline import (
     LONGEST_ROUTE_SLOTS,
     Footprint,
@@ -60,11 +60,11 @@ INFEASIBLE = Assignment(ok=False)
 
 def is_schedulable(session: Session) -> bool:
     """True if a session's ticket and start make sense: known ticket, on the grid, ends by 21:00."""
-    if session.ticket_type not in TICKET_MINUTES:
+    if session.ticket_type not in ROUTES:
         return False
     if session.start < OPEN or (session.start - OPEN) % GRID != 0:
         return False
-    return session.start + TICKET_MINUTES[session.ticket_type] <= CLOSE
+    return session.start + session.minutes <= CLOSE
 
 
 def assign(
@@ -94,7 +94,7 @@ def assign(
             return INFEASIBLE
         if session.is_fixed:
             assert session.route is not None  # is_fixed guarantees this
-            if not is_valid_route(session.ticket_type, session.route):
+            if not is_valid_route(session.ticket_type, session.route, session.rule_set):
                 return INFEASIBLE
             place = footprint(session.start, session.ticket_type, session.route, reset)
             # Blackouts can be added after a group was booked, so check them here too.
@@ -151,9 +151,7 @@ class _Search:
         optimise: bool,
     ) -> None:
         # Longer sessions first among equal starts: they are the hardest to fit.
-        self.floating = sorted(
-            floating, key=lambda s: (s.start, -TICKET_MINUTES[s.ticket_type], s.id)
-        )
+        self.floating = sorted(floating, key=lambda s: (s.start, -s.minutes, s.id))
         self.options = [_route_options(s, reset, avoid) for s in self.floating]
         self.start_state: _State = (visits, resets)
         self.blocked = blocked
@@ -338,7 +336,7 @@ def _route_options(session: Session, reset: int, avoid: int) -> list[tuple[str, 
     Routes that touch a slot in `avoid` are left out.
     """
     options: list[tuple[str, Footprint]] = []
-    for route in ROUTES[session.ticket_type]:
+    for route in routes_for(session.ticket_type, session.rule_set):
         place = footprint(session.start, session.ticket_type, route, reset)
         if not _touches(place, avoid):
             options.append((route, place))

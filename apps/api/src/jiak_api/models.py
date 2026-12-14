@@ -13,6 +13,8 @@ from sqlalchemy import JSON, DateTime, Dialect, ForeignKey, Index, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
 
+from engine.rules import RULE_SET
+
 
 def new_id() -> str:
     """A random id for a new row, e.g. '3f2b...'."""
@@ -98,6 +100,10 @@ class Booking(Base):
     # A message from the app shown on top of the Outlook event (e.g. why an Outlook change wasn't
     # made), with the "Conflict" category. Cleared when the booking is changed again.
     outlook_note: Mapped[str] = mapped_column(default="")
+    # The rules the booking was sold under (SPEC §2 "Bookings made under earlier rules"):
+    # engine.rules.RULE_SET for new and re-checked bookings, OLD_RULE_SET (1) for bookings made
+    # before v0.9. The migration gave the bookings that existed then 1.
+    rule_set: Mapped[int] = mapped_column(default=RULE_SET)
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(default=utc_now, onupdate=utc_now)
 

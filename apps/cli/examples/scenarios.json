@@ -1,5 +1,5 @@
 {
-  "_about": "Enquiries to run against week.json, each with the answer we expect (SPEC v0.4, zone routes). Run: uv run scenarios",
+  "_about": "Enquiries to run against week.json, each with the answer we expect (SPEC v0.4 zone routes, v0.9 zone patterns). Run: uv run scenarios",
   "days": "week.json",
   "today": "2026-12-01",
   "scenarios": [
@@ -42,11 +42,11 @@
 
     {"id": "S10", "title": "Lunch peak: 7 people can't use the 23 spare seats of the 7-person group",
      "enquiry": {"date": "2026-12-02", "start": "12:30", "type": "CLASSIC", "adults": 7},
-     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A is in use 12:30–13:30"}},
+     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zones A and D are in use 12:30–14:00"}},
 
-    {"id": "S11", "title": "Lunch peak: zone A full at 12:00; an hour earlier fits",
+    {"id": "S11", "title": "Lunch peak: zones A and D full from 12:00; no time within an hour fits, so the next day is offered",
      "enquiry": {"date": "2026-12-02", "start": "12:00", "type": "CLASSIC", "adults": 10},
-     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A is in use 12:00–13:00", "first_alternative": "2026-12-02 11:00 CLASSIC"}},
+     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zones A and D are in use 12:00–13:30", "first_alternative": "2026-12-03 12:00 CLASSIC"}},
 
     {"id": "S12", "title": "Evening: a group of 3 gets a route of its own, no better option",
      "enquiry": {"date": "2026-12-02", "start": "17:30", "type": "PREMIUM", "adults": 3},
@@ -56,14 +56,14 @@
      "enquiry": {"date": "2026-12-03", "start": "12:00", "type": "CLASSIC", "adults": 8},
      "expect": {"verdict": "ACCEPT_GOOD", "placement": "new"}},
 
-    {"id": "S14", "title": "Turnaround 15: zone A's resets after the lunch groups leave no A slot for a 1 h Classic at 13:00; the 1.5 h Classic + CT reaches A at 14:00",
+    {"id": "S14", "title": "Turnaround 15: the resets after the lunch groups leave no order for a Classic at 13:00 (it fits without turnaround); 30 min later fits",
      "settings": {"turnaround": 15},
      "enquiry": {"date": "2026-12-01", "start": "13:00", "type": "CLASSIC", "adults": 6},
-     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A is in use 13:00–14:00", "first_alternative": "2026-12-01 13:00 CLASSIC_CT"}},
+     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "No order of zones fits 13:00–14:30", "first_alternative": "2026-12-01 13:30 CLASSIC"}},
 
-    {"id": "S15", "title": "Locked plan: zone A is pinned 11:30-12:30, so a Classic at 11:30 can't go",
-     "enquiry": {"date": "2026-12-04", "start": "11:30", "type": "CLASSIC", "adults": 4},
-     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A is in use 11:30–12:30"}},
+    {"id": "S15", "title": "Locked plan: the pinned evening routes fill zone D 19:30-21:00, so a Classic at 19:30 can't go; Classic + CT needs no D",
+     "enquiry": {"date": "2026-12-04", "start": "19:30", "type": "CLASSIC", "adults": 4},
+     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone D is in use 19:30–21:00", "first_alternative": "2026-12-04 19:30 CLASSIC_CT"}},
 
     {"id": "S16", "title": "Locked plan: request fits around the pinned routes (A is free only at 11:00)",
      "enquiry": {"date": "2026-12-04", "start": "11:00", "type": "PREMIUM", "adults": 10},
@@ -81,17 +81,17 @@
      "enquiry": {"date": "2026-12-05", "start": "15:00", "type": "CLASSIC_CT", "adults": 5},
      "expect": {"verdict": "NOT_POSSIBLE", "first_alternative": "2026-12-06 15:00 CLASSIC_CT"}},
 
-    {"id": "S20", "title": "Big groups: 15 more at 10:00 take the last free slot in every zone",
+    {"id": "S20", "title": "Big groups: 15 more at 10:00 take the last free slot in every zone, but leave 09:00-10:00, too short for any ticket but Tingkat",
      "enquiry": {"date": "2026-12-06", "start": "10:00", "type": "PREMIUM", "adults": 15},
-     "expect": {"verdict": "ACCEPT_GOOD", "placement": "new"}},
+     "expect": {"verdict": "ACCEPT_COSTLY", "placement": "new", "reason_contains": "A 09:00–10:00", "first_alternative": "2026-12-06 10:30 PREMIUM"}},
 
     {"id": "S21", "title": "Big groups: 31 people need 2 groups at 10:00, room for only 1",
      "enquiry": {"date": "2026-12-06", "start": "10:00", "type": "PREMIUM", "adults": 31},
      "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A has room for only 1 group in 10:00–12:00", "first_alternative": "2026-12-07 10:00 PREMIUM"}},
 
-    {"id": "S22", "title": "Big groups: 75 Classic people need 3 groups, zone A holds only 2 per hour",
-     "enquiry": {"date": "2026-12-06", "start": "09:00", "type": "CLASSIC", "adults": 75},
-     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A has room for only 2 groups in 09:00–10:00"}},
+    {"id": "S22", "title": "Big groups: 91 Classic people need 4 groups, zone A holds only 3 in 1.5 h",
+     "enquiry": {"date": "2026-12-06", "start": "09:00", "type": "CLASSIC", "adults": 91},
+     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A has room for only 3 groups in 09:00–10:30"}},
 
     {"id": "S23", "title": "Big groups: 40 at 13:00 split 20 + 20 around the 14:00 Classic group",
      "enquiry": {"date": "2026-12-06", "start": "13:00", "type": "PREMIUM", "adults": 40},
@@ -113,13 +113,13 @@
      "enquiry": {"date": "2026-12-01", "start": "12:00", "type": "PREMIUM", "adults": 61},
      "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "Zone A has room for only 2 groups in 12:00–14:00"}},
 
-    {"id": "S28", "title": "Upgrade offered: a Classic strands B and C at the end of the day; Premium fills them",
+    {"id": "S28", "title": "Upgrade offered: a Classic strands C at the end of the day; Premium fills it",
      "enquiry": {"date": "2026-12-04", "start": "19:00", "type": "CLASSIC", "adults": 8},
-     "expect": {"verdict": "ACCEPT_COSTLY", "reason_contains": "B 20:00–20:30 and C 20:30–21:00", "first_alternative": "2026-12-04 19:00 PREMIUM"}},
+     "expect": {"verdict": "ACCEPT_COSTLY", "reason_contains": "leaves C 20:30–21:00 unsellable", "first_alternative": "2026-12-04 19:00 PREMIUM"}},
 
-    {"id": "S29", "title": "Never a downgrade: Premium would fill the evening but drops the Chef's Table",
+    {"id": "S29", "title": "Never a downgrade: Premium would fill the evening but drops the Chef's Table; Classic + CT fits 30 min later",
      "enquiry": {"date": "2026-12-04", "start": "19:00", "type": "CLASSIC_CT", "adults": 8},
-     "expect": {"verdict": "ACCEPT_COSTLY", "reason_contains": "C 20:30–21:00", "first_alternative": "2026-12-03 19:00 CLASSIC_CT", "options_exclude": ["2026-12-04 19:00 PREMIUM"]}},
+     "expect": {"verdict": "NOT_POSSIBLE", "reason_contains": "No order of zones fits 19:00–20:30", "first_alternative": "2026-12-04 19:30 CLASSIC_CT", "options_exclude": ["2026-12-04 19:00 PREMIUM"]}},
 
     {"id": "S30", "title": "Tingkat when B, C and D are full: other times offered, never another ticket in its place",
      "enquiry": {"date": "2026-12-02", "start": "13:00", "type": "TINGKAT", "adults": 4},

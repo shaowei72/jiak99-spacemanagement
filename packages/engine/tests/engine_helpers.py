@@ -3,7 +3,7 @@
 import itertools
 
 from engine import DayState, Enquiry, Session, Settings
-from engine.rules import TicketType
+from engine.rules import RULE_SET, TicketType
 
 TODAY = "2026-12-01"
 DEFAULTS = Settings()
@@ -24,6 +24,7 @@ def session(
     route: str | None = None,
     pinned: bool = False,
     date: str = TODAY,
+    rule_set: int = RULE_SET,
 ) -> Session:
     return Session(
         id=f"s{next(_ids)}",
@@ -33,6 +34,7 @@ def session(
         adults=people,
         route=route,
         pinned=pinned,
+        rule_set=rule_set,
     )
 
 

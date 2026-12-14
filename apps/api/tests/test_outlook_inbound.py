@@ -420,7 +420,7 @@ def test_after_an_outage_waiting_dates_and_new_bookings_are_written(
     working = FakeGateway()
     sweep(database, working, NOW)
     [event] = working.events.values()
-    assert event.subject == "CHE · Ong party · 6 pax · 10:00–11:00"
+    assert event.subject == "CHE · Ong party · 6 pax · 10:00–11:30"
     with database.make_session() as db:
         assert list(db.scalars(select(models.OutlookPending.date))) == []
         state = db.get(models.OutlookState, 1)

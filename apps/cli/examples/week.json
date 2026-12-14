@@ -1,5 +1,5 @@
 {
-  "_about": "Scenario week for testing (SPEC v0.4, zone routes). Use with --today 2026-12-01 (a Tuesday). See scenarios.json.",
+  "_about": "Scenario week for testing (SPEC v0.4 zone routes, v0.9 zone patterns). Use with --today 2026-12-01 (a Tuesday). See scenarios.json.",
 
   "2026-12-01": {
     "_purpose": "Tue, quiet day: two lunch groups with seats left. Spare seats, splits, small groups, closing time.",

@@ -169,10 +169,10 @@ def test_cannot_close_a_day_with_bookings(client: TestClient) -> None:
 
 
 def test_cannot_black_out_a_booked_time(client: TestClient) -> None:
-    book(client, "14:00")  # CHE 14:00-15:00
-    body = {"closed": False, "blackouts": [{"start": "14:30", "end": "17:00"}]}
-    assert client.put(f"/api/days/{DATE}/settings", json=body).status_code == 409
+    book(client, "14:00")  # CHE 14:00-15:30
     body = {"closed": False, "blackouts": [{"start": "15:00", "end": "17:00"}]}
+    assert client.put(f"/api/days/{DATE}/settings", json=body).status_code == 409
+    body = {"closed": False, "blackouts": [{"start": "15:30", "end": "17:00"}]}
     assert client.put(f"/api/days/{DATE}/settings", json=body).status_code == 200
 
 

@@ -205,13 +205,13 @@ def test_the_web_pages_sync_too(app_client: TestClient, calendar: FakeGateway) -
     response = app_client.post("/enquiry/book", data=form, follow_redirects=False)
     assert response.status_code == 303
     event = only_event(calendar)
-    assert event.subject == "CHE · Ong party · 6 pax · 10:00–11:00"
+    assert event.subject == "CHE · Ong party · 6 pax · 10:00–11:30"
 
     booking_id = response.headers["location"].rsplit("/", 1)[1]
     edit = {**form, "start": "12:00", "company": "ACME"}
     response = app_client.post(f"/bookings/{booking_id}/edit", data=edit, follow_redirects=False)
     assert response.status_code == 303
-    assert only_event(calendar).subject == "CHE · Ong party (ACME) · 6 pax · 12:00–13:00"
+    assert only_event(calendar).subject == "CHE · Ong party (ACME) · 6 pax · 12:00–13:30"
 
     response = app_client.post(f"/ops/{DATE}/allocate", follow_redirects=False)
     assert response.status_code == 303

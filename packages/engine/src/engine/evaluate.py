@@ -24,10 +24,11 @@ from engine.rules import (
     START_TIMES,
     TICKET_MINUTES,
     ZONE_CAPACITY,
-    ZONE_SETS,
+    ZONE_PATTERNS,
     ZONES,
     TicketType,
     visit_minutes,
+    zone_minutes_needed,
 )
 from engine.text import (
     duration_label,
@@ -341,10 +342,10 @@ def _no_room_reason(
     end = start + TICKET_MINUTES[ticket_type]
     span = _span(start, end)
 
-    # Zones every allowed zone set includes (A for Classic), and zones any of them includes.
-    zone_sets = ZONE_SETS[ticket_type]
-    every_set_needs = [zone for zone in ZONES if all(zone in zones for zones in zone_sets)]
-    any_set_uses = [zone for zone in ZONES if any(zone in zones for zones in zone_sets)]
+    # Zones every pattern includes (A and D for Classic), and zones any of them includes.
+    patterns = ZONE_PATTERNS[ticket_type]
+    every_set_needs = [zone for zone in ZONES if zone_minutes_needed(ticket_type, zone) > 0]
+    any_set_uses = [zone for zone in ZONES if any(zone in pattern for pattern in patterns)]
 
     window = 0
     for zone in any_set_uses:
@@ -373,10 +374,14 @@ def _no_room_reason(
     # 3. A split group: a needed zone has room for fewer sub-groups than there are.
     if len(sizes) > 1:
         for zone in every_set_needs:
+            # One visit takes `visit_slots` slots in a row; each group needs `group_slots` in all.
             visit_slots = visit_minutes(ticket_type, zone) // GRID
+            group_slots = zone_minutes_needed(ticket_type, zone) // GRID
             room = min(
-                _room_for_visits(free_mask(zone), zone, start, end, visit_slots),
-                free_slots(zone) // visit_slots,
+                _room_for_visits(free_mask(zone), zone, start, end, visit_slots)
+                * visit_slots
+                // group_slots,
+                free_slots(zone) // group_slots,
             )
             if room < len(sizes):
                 return (
@@ -445,12 +450,13 @@ def _needed_slots(day: DayState, zone_id: str, start: int, end: int) -> int:
     """How many of a zone's slots between `start` and `end` the day's groups use in any plan.
 
     Counts the groups that are at the venue only within that time and must visit the zone
-    (every route of their ticket goes through it): each needs its visit there, whatever order
-    the app picks.
+    (every route of their ticket goes through it): each needs at least that time there,
+    whatever pattern and order the app picks.
     """
     needed = 0
     for session in day.sessions:
         inside = start <= session.start and session.start + session.minutes <= end
-        if inside and all(zone_id in zones for zones in ZONE_SETS[session.ticket_type]):
-            needed += visit_minutes(session.ticket_type, zone_id) // GRID
+        if inside:
+            minutes = zone_minutes_needed(session.ticket_type, zone_id, session.rule_set)
+            needed += minutes // GRID
     return needed

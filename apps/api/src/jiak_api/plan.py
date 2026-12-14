@@ -131,7 +131,7 @@ def pin_session(
                     "This group has no route yet. Choose one, or allocate the day first."
                 )
             ticket_type: TicketType = row.ticket_type  # type: ignore[assignment]
-            if not is_valid_route(ticket_type, target):
+            if not is_valid_route(ticket_type, target, row.booking.rule_set):
                 raise PlanConflict(
                     f"{target} is not a route a {TICKET_SHORT_NAMES[ticket_type]} group can take."
                 )

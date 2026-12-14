@@ -1,4 +1,13 @@
-# Zone Capacity App — Build Spec (v0.8, for Claude Code)
+# Zone Capacity App — Build Spec (v0.9, for Claude Code)
+
+> **v0.9 (2026-12-14): longer Classic, new zone patterns.** Classic (CHE) goes from 1 h to 1.5 h and visits A, D and
+> one more of B, C or D (`ABD`, `ACD`, `ADD`). Classic + Chef's Table (CHE+CT) stays 1.5 h but no longer visits
+> Sandart: A and two visits in B or C (`ABB`, `ACC`, `ABC`). A zone may now appear twice in a route, in any order
+> (`DAD`, `ADD`); visits in a row in one zone are one visit. Turnaround never blocks a group's own return to a
+> zone. Bookings made before keep the old rules (CHE 1 h) until a change of date, time, ticket or headcount
+> re-checks them. Owner, from user feedback. Acceptance tests T1, T5, T6, T9, T11, T13, T16 and T17 rewritten,
+> T18–T20 added. See `DECISIONS.md` 2026-12-14.
+>
 
 > **v0.8 (2026-12-09): 30 people per zone.** Zone capacity goes from 25 to 30 (owner, from user feedback), so groups
 > are split only above 30 (31 → 16 + 15) and one booking takes at most 120 people. Bookings made before keep their
@@ -58,8 +67,8 @@ There is **no hold state**. An enquiry is either booked or nothing is stored.
 | Time slots | The day is cut into 30-min slots (24 per zone). Every visit to a zone starts and ends on a slot boundary |
 | Start times | Every 30 min, 09:00–20:30 (24 start times) |
 | Ticket types | See the zone-time table below. Codes are stored; names are display only |
-| Route | A group visits each zone of **one of its ticket's allowed zone sets** (below) once, for the time shown, **back-to-back with no gaps**, starting at its start time. The app picks **both the zone set and the order** — any that fits. A 60-min visit is one continuous hour in that zone, never split |
-| Visit must end by | 21:00 → latest start: TINGKAT 20:30, CLASSIC 20:00, CLASSIC_CT 19:30, PREMIUM 19:00, PREMIUM_CT 18:00 |
+| Route | A group makes the visits of **one of its ticket's zone patterns** (below), for the time shown, **back-to-back with no gaps**, starting at its start time. The app picks **both the pattern and the order** — any that fits. A zone that appears twice in a pattern is visited twice, 30 min each, together (`DD`, one hour) or apart (`DAD`). The 60-min visits of `PREMIUM_CT` are one continuous hour, never split |
+| Visit must end by | 21:00 → latest start: TINGKAT 20:30, CLASSIC 19:30, CLASSIC_CT 19:30, PREMIUM 19:00, PREMIUM_CT 18:00 |
 | No sharing | **A 30-min slot of a zone holds one group at most, whatever its size.** Once a group is in a zone for a slot, that zone is sold out for that slot. Spare seats are never sold to another booking |
 | Groups over 30 | Split into `ceil(N / 30)` sub-groups **as equal in size as possible** (31 → 16 + 15, 40 → 20 + 20, 61 → 21 + 20 + 20). Each sub-group has the same start time and ticket but its own route. A group of 30 or fewer is never split. At most 120 people per booking (4 zones × 30). A booking keeps the split it was made with (bookings from before v0.8 were split by 25) until its date, time, ticket or headcount changes; then it is split again by 30 |
 | Concurrency | Any number of groups may be in the building at once, as long as no zone slot holds two groups. Nothing else (e.g. the Chef's Table) limits it |
@@ -67,18 +76,19 @@ There is **no hold state**. An enquiry is either booked or nothing is stored.
 | Booking window | Today up to 6 months ahead (183 days) |
 | Time zone | Asia/Singapore (UTC+8, no DST) |
 
-**Allowed zone sets and time in each zone, per ticket type**
+**Zone patterns and time in each zone, per ticket type** (each letter is one 30-min visit, except where noted)
 
-| Ticket | Allowed zone sets (pick one) | Time per zone | Total stay | Possible routes |
+| Ticket | Zone patterns (pick one) | Time per visit | Total stay | Possible routes |
 | --- | --- | --- | --- | --- |
-| `TINGKAT` | {B} or {C} or {D} | 30 min | 30 min | 3 |
-| `CLASSIC` | {A, D} or {A, B} or {A, C} | 30 min each | 1 h | 6 |
-| `CLASSIC_CT` | {A, C, D} or {A, B, D} | 30 min each | 1.5 h | 12 |
-| `PREMIUM` | {A, B, C, D} | 30 min each | 2 h | 24 |
-| `PREMIUM_CT` | {A, B, C, D} | A 30, B 60, C 60, D 30 min | 3 h | 24 |
+| `TINGKAT` | `B` or `C` or `D` | 30 min | 30 min | 3 |
+| `CLASSIC` | `ABD` or `ACD` or `ADD` | 30 min each | 1.5 h | 15 |
+| `CLASSIC_CT` | `ABB` or `ACC` or `ABC` | 30 min each | 1.5 h | 12 |
+| `PREMIUM` | `ABCD` | 30 min each | 2 h | 24 |
+| `PREMIUM_CT` | `ABCD` | A 30, B 60, C 60, D 30 min | 3 h | 24 |
 
-In short: every ticket except Tingkat visits A once. Classic adds one of B, C or D. Classic + CT adds D and one of
-B or C. Premium and Premium + CT visit all four zones.
+In short: every ticket except Tingkat visits A once. Classic visits D and one more of B, C or D. Classic + CT
+visits B or C twice, or each once, and never D (no Sandart). Premium and Premium + CT visit all four zones.
+Possible routes = the different orders of each pattern (`ADD` has 3: `ADD`, `DAD`, `DDA`).
 
 | Code | Name (`TICKET_NAMES`) | Short name (`TICKET_SHORT_NAMES`) |
 | --- | --- | --- |
@@ -88,16 +98,22 @@ B or C. Premium and Premium + CT visit all four zones.
 | `PREMIUM` | Premium Hawker Experience | PHE |
 | `PREMIUM_CT` | Premium Hawker Experience + Chef's Table | PHE+CT |
 
-A route is written as the zone letters in visiting order, e.g. `ABDC`. For `PREMIUM_CT`, `ABDC` means
-A 30 min, B 60 min, D 30 min, C 60 min (11:00 start → 11:00–14:00). A `CLASSIC` route `BA` means B 30 min then
-A 30 min. For `TINGKAT` the route is one letter (`B`, `C` or `D`). The letters in a route show which zone set was
-used.
+A route is written as the zone letters in visiting order, one letter per visit, e.g. `ABDC`. For `PREMIUM_CT`,
+`ABDC` means A 30 min, B 60 min, D 30 min, C 60 min (11:00 start → 11:00–14:00). A `CLASSIC` route `DAB` means
+D 30 min, A 30 min, then B 30 min; `DAD` means D, A, then D again; `ADD` means A, then one hour in D. For `TINGKAT`
+the route is one letter (`B`, `C` or `D`). The letters in a route show which pattern was used.
+
+**Bookings made under earlier rules.** Until v0.9 a `CLASSIC` was 1 h with zone sets {A, D}, {A, B} or {A, C}
+(routes `AD`, `DA`, `AB`, …), and a `CLASSIC_CT` was 1.5 h with {A, C, D} or {A, B, D}. Bookings made before v0.9
+keep those rules (stay, routes, re-planning) until a change of date, time, ticket or headcount re-checks them like
+a new booking; then they take the current rules. Notes and customer details never do. Each booking records the
+rules it was sold under (`ruleSet`: 1 = before v0.9, 2 = v0.9).
 
 ### Configurable settings (with defaults — the business has not decided these yet)
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| `turnaroundMinutes` | `0` | Zone reset time after each group's visit to a zone, before the next group may enter it. Must support values like 15. Since visits start on slot boundaries, any value above 0 blocks the zone up to the next slot boundary (15 → the next 30-min slot). Not counted as wasted time. Never applies between one group's own visits |
+| `turnaroundMinutes` | `0` | Zone reset time after each group's visit to a zone, before the next group may enter it. Must support values like 15. Since visits start on slot boundaries, any value above 0 blocks the zone up to the next slot boundary (15 → the next 30-min slot). Not counted as wasted time. Never applies between one group's own visits: visits in a row in one zone are one visit (one reset after it), and a reset never blocks the group's own later visit to the zone (`DAD`) |
 | `smallGroupWarnBelow` | `0` (off — business decision 2026-11-07: leave off for now) | If > 0, a *new* session with fewer people is flagged COSTLY (advisory only, never blocks) |
 | `alternativeDaySearch` | `7` | Days either side searched for "another day" alternatives |
 | `availabilityCalendarDays` | `60` | How far ahead the Outlook Availability calendar is written |
@@ -120,12 +136,12 @@ enumerations as `Literal` types or `StrEnum`, `?` as `X | None`, and `camelCase`
 ```
 Zone        { id: 'A'|'B'|'C'|'D', name, capacity: 30, active: boolean }
 TicketType  { id: 'TINGKAT'|'CLASSIC'|'CLASSIC_CT'|'PREMIUM'|'PREMIUM_CT', name, shortName,
-              minutes: 30|60|90|120|180, zoneSets (allowed zone sets and time per zone, §2), priceAdult?, priceChild? }
+              minutes: 30|90|120|180, zonePatterns (zone patterns and time per visit, §2), priceAdult?, priceChild? }
 Session     { id, date, start (min), type, route: string|null (e.g. 'ABDC'), pinned: boolean,
-              status: 'open'|'locked'|'in_progress'|'done' }
+              status: 'open'|'locked'|'in_progress'|'done', ruleSet: 1|2 }
 Visit       (derived, not stored) { sessionId, zoneId, start, end } — from start + type + route
 Booking     { id, sessionId, customerId, adults, children, status: 'confirmed'|'cancelled'|'no_show',
-              notes, createdBy, outlookEventId?, createdAt, updatedAt }
+              notes, createdBy, outlookEventId?, ruleSet: 1|2, createdAt, updatedAt }
 Customer    { id, name, phone?, email?, company? }
 DaySettings { date, lockedAt?: timestamp, overrides (blackouts) }
 Settings    { turnaroundMinutes, smallGroupWarnBelow, alternativeDaySearch, availabilityCalendarDays, prices }
@@ -143,10 +159,14 @@ PastBooking { id, date, start (min), end (min), people?, type?, typeSource: 'sub
   has one session per sub-group (§2 "Groups over 30"). `Session.headcount` = the people in that sub-group.
 - A session with zero confirmed bookings is deleted.
 - Each visit occupies its zone for `[visitStart, visitEnd + turnaroundMinutes)`, the end rounded up to the next
-  30-min slot boundary. Turnaround after 21:00 is irrelevant (clip to close).
+  30-min slot boundary. Turnaround after 21:00 is irrelevant (clip to close). Visits in a row in one zone count as
+  one visit, and a group's reset time never covers its own visits (§2 `turnaroundMinutes`).
+- A booking's `ruleSet` (1 or 2, §2 "Bookings made under earlier rules") is copied to its sessions: it decides the
+  session's stay and which routes it may take. New and re-checked bookings get the current rules (2).
 - `route` is `null` ("floating") until allocation. Sessions are **pinned** (ops fixed the route) or **locked**
   (day plan locked) or **in progress** → their `route` must never change automatically.
-- A route is valid for its type when its letters are exactly one of that type's allowed zone sets (§2), each once.
+- A route is valid for its type when its letters, in any order, are exactly one of that type's zone patterns (§2)
+  under the session's rule set.
 
 ---
 
@@ -161,8 +181,8 @@ heavily unit-tested. Standard library only (no third-party runtime dependencies)
 
 - Fixed sessions (pinned / locked / in progress / done) keep their route.
 - Each floating session gets a valid route for its type (§3) such that no two visits overlap in any zone
-  (including turnaround). Possible routes per session (zone set × order): TINGKAT 3, CLASSIC 6, CLASSIC_CT 12,
-  PREMIUM 24, PREMIUM_CT 24.
+  (including turnaround). Possible routes per session (orders of each pattern): TINGKAT 3, CLASSIC 15,
+  CLASSIC_CT 12, PREMIUM 24, PREMIUM_CT 24 (sessions on the earlier rules: CLASSIC 6, CLASSIC_CT 12).
 - Must find an assignment **if one exists**. The day is small (4 zones × 24 slots = 96 zone slots), so an exact
   search is fine: depth-first search with backtracking over sessions sorted by start, the occupied zone slots
   kept as one bitmask per zone, with memoisation on (next session, occupied slots).
@@ -531,7 +551,7 @@ After the cloud move, the cloud database's own backups replace this section.
 
 ## 6. Milestones (build in this order; each ends green)
 
-Status on 2026-12-09: Milestones 1–5 are done; zones take 30 people since v0.8. The app is live on the owner's laptop on the real `operations@`
+Status on 2026-12-14: Milestones 1–5 are done; zones take 30 people since v0.8; Classic is 1.5 h with the new zone patterns since v0.9. The app is live on the owner's laptop on the real `operations@`
 calendar (status report of 2026-12-09), and the user guide is at version 1.0. Milestone 6 starts when a trigger in
 §5.5 is hit.
 
@@ -591,7 +611,7 @@ calendar (status report of 2026-12-09), and the user guide is at version 1.0. Mi
    event).
 7. **Phase 2 (only when asked)** — consolidation suggestions, day-of changes (walk-ins, late arrivals), run sheet,
    metrics dashboard. **To do:** suggest splitting a large group across start times (e.g. 60 · CHE → 30 at 10:00 +
-   30 at 11:00), and bookings with more than one start time. Until then sales book each part as its own booking.
+   30 at 11:30), and bookings with more than one start time. Until then sales book each part as its own booking.
    **To do:** groups over 120 (several start times; until then ops blocks the venue with a blackout). Analytics on
    `PastBooking` history. **To do (if asked):** a manager override to book despite a refusal (e.g. to settle an
    outage clash the customer was already promised).
@@ -604,28 +624,31 @@ Defaults: turnaround 0, `smallGroupWarnBelow` 0. "Empty" = no sessions. Times lo
 (`ABCD` = A first). "Full 09:00–11:00" = four PREMIUM sessions at 09:00, which fill every zone slot from 09:00 to
 11:00 (each zone holds a different group in each slot).
 
-These expectations were worked out by hand for the v0.4 rules (2026-11-09); T12 and T13 moved to 30 per zone in v0.8. If the engine disagrees with one,
+These expectations were worked out by hand for the v0.4 rules (2026-11-09); T12 and T13 moved to 30 per zone in v0.8; T1, T5, T6, T9, T11, T13, T16 and T17 were reworked and T18–T20 added for the v0.9 zone patterns (2026-12-14). If the engine disagrees with one,
 re-check it by hand and ask the owner before changing either the test or the rule.
 
 | # | Day state | Request | Expected |
 | --- | --- | --- | --- |
-| T1 | Empty | 09:00 · CLASSIC · 10 | `ACCEPT_GOOD`; route is two letters, A plus one of B, C or D; the stay is 09:00–10:00 |
+| T1 | Empty | 09:00 · CLASSIC · 10 | `ACCEPT_GOOD`; route has three letters: A, D and one more of B, C or D; the stay is 09:00–10:30 |
 | T2 | One session 11:00 · PREMIUM with 13 | 11:00 · PREMIUM · 12 | `ACCEPT_GOOD`, placement `new`; its route never shares a zone slot with the 13-person group (their spare seats are not sold) |
 | T3 | Every zone slot full: four PREMIUM sessions at each of 09:00, 11:00, 13:00, 15:00, 17:00, 19:00 | 11:00 · CLASSIC · 6 | `NOT_POSSIBLE`. Alternatives contain next day 11:00 · CLASSIC (GOOD); none on the same day |
 | T4 | Empty | 09:00 · PREMIUM · 40 | `ACCEPT_GOOD`, split into 2 sessions of 20 + 20; their routes never share a zone slot |
-| T5 | Empty | 20:30 · CLASSIC · 8 | `NOT_POSSIBLE` (ends 21:30). 1st alternative 20:00 · CLASSIC (GOOD); no alternative is TINGKAT |
-| T6 | Three pinned PREMIUM sessions at 19:00 with routes `ABCD`, `BCDA`, `CDAB` | 19:00 · CLASSIC · 5 | `ACCEPT_COSTLY`, route `DA`, `deadMinutesDelta` 60 (B 20:00–20:30 and C 20:30–21:00 can no longer be sold, except as Tingkat). 1st alternative 19:00 · PREMIUM (GOOD, route `DABC`) |
+| T5 | Empty | 20:30 · CLASSIC · 8 | `NOT_POSSIBLE` (ends 22:00). 1st alternative 19:30 · CLASSIC (GOOD; 20:00 would end at 21:30); no alternative is TINGKAT |
+| T6 | Three pinned PREMIUM sessions at 19:00 with routes `ABCD`, `BCDA`, `CDAB` | 19:00 · CLASSIC · 5 | `ACCEPT_COSTLY`, route `DAB`, `deadMinutesDelta` 30 (C 20:30–21:00 can no longer be sold, except as Tingkat). 1st alternative 19:00 · PREMIUM (GOOD, route `DABC`) |
 | T7 | Full 09:00–11:00 | 10:00 · TINGKAT · 4 | `NOT_POSSIBLE`, "Zones B, C and D are in use at 10:00". 1st alternative 11:00 · TINGKAT (GOOD) |
 | T8 | One pinned 09:00 · PREMIUM, route `ABCD` | 09:00 · PREMIUM · 5 | `ACCEPT_GOOD`; pinned route stays `ABCD`; new route shares no zone slot with it |
-| T9 | `turnaroundMinutes` 15; one pinned 09:00 · CLASSIC, route `AD` | 09:30 · CLASSIC · 4 | Accepted with route `BA` or `CA`: A is being reset until 09:45 so the group can't start in A at 09:30, and D is in use 09:30–10:00. The reset slots A 09:30–10:00 and D 10:00–10:30 are never counted as dead |
+| T9 | `turnaroundMinutes` 15; one pinned 09:00 · CLASSIC, route `ADB` | 09:30 · CLASSIC · 4 | Accepted with route `CAD`: A is being reset until 09:45 so the group can't start in A at 09:30; D is in use 09:30–10:00 and being reset 10:00–10:30; B at 09:30 would be reset into the pinned group's B visit at 10:00. The reset slots A 09:30–10:00 and D 10:00–10:30 are never counted as dead |
 | T10 | Any | Date 184 days ahead | `NOT_POSSIBLE`, reason mentions the 6-month window |
-| T11 | Two 10:00 · CLASSIC sessions with 1 person each (routes `AD` and `DA`) | 10:00 · CLASSIC · 1 | `NOT_POSSIBLE`, "Zone A is in use 10:00–11:00" (taken zone slots are sold out whatever the group size) |
+| T11 | Two pinned 10:00 · CLASSIC sessions with 1 person each (routes `ADD` and `DAB`) | 10:00 · CLASSIC · 1 | `NOT_POSSIBLE`, "Zone D is in use 10:00–11:30" (taken zone slots are sold out whatever the group size) |
 | T12 | Empty | 09:00 · PREMIUM · 31 | `ACCEPT_GOOD`, split into 16 + 15 (26 → 13 + 13 until v0.8) |
-| T13 | Empty | 10:00 · CLASSIC · 61 | `NOT_POSSIBLE`: 3 groups (21 + 20 + 20) would each need zone A within the same hour, but A holds only 2 groups per hour. The reason says so and adds "Try booking part of the group at another time." Alternatives include an upgrade (GOOD); which upgrade comes first is not fixed |
+| T13 | Empty | 09:00 · CLASSIC · 91 | `NOT_POSSIBLE`: 4 groups (23 + 23 + 23 + 22) would each need zone A within the same 1.5 h, but A holds only 3 groups in that time. The reason says so and adds "Try booking part of the group at another time." Alternatives include an upgrade (GOOD); which upgrade comes first is not fixed |
 | T14 | Empty | 20:30 · TINGKAT · 4 | `ACCEPT_GOOD`; route is `B`, `C` or `D` |
 | T15 | Empty | 09:00 · PREMIUM_CT · 10 | Accepted; route has 4 letters, B and C are each one continuous hour, the stay is 09:00–12:00 |
-| T16 | Two pinned TINGKAT sessions in D at 10:00 and 10:30 | 10:00 · CLASSIC · 10 | Accepted; route uses A plus B or C (not D) |
-| T17 | Three pinned TINGKAT sessions in C at 10:00, 10:30 and 11:00 | 10:00 · CLASSIC_CT · 10 | Accepted; route uses zones A, B and D |
+| T16 | Two pinned TINGKAT sessions in D at 10:00 and 10:30 | 10:00 · CLASSIC · 10 | Accepted; route ends in D at 11:00, with A and one of B or C before it |
+| T17 | Three pinned TINGKAT sessions in C at 10:00, 10:30 and 11:00 | 10:00 · CLASSIC_CT · 10 | Accepted; route uses zones A and B only (`ABB`, `BAB` or `BBA`) |
+| T18 | Seven pinned TINGKAT sessions: B and C at 09:00, 09:30 and 10:00, D at 09:30 | 09:00 · CLASSIC · 6 | Accepted with route `DAD` (D, A, then D again); the stay is 09:00–10:30 |
+| T19 | `turnaroundMinutes` 45; one pinned 09:00 · CLASSIC, route `DAD` | 09:30 · TINGKAT · 4 | Accepted with route `B` or `C`: D 09:30–10:00 is being reset after the group's first D visit. The reset never blocks the group's own return to D at 10:00, so the pinned route stays valid |
+| T20 | One 20:00 · CLASSIC with 6 people booked before v0.9 (rule set 1), pinned route `AB` | 19:30 · CLASSIC · 5 | Accepted. The earlier booking keeps its 1 h stay 20:00–21:00 on route `AB` (under the current rules it could neither start at 20:00 nor take `AB`) |
 
 Plus property-based tests (Hypothesis): for random valid days, `assign` never puts two visits in one zone slot,
 every route is valid for its type with no gaps between visits, fixed sessions keep their route, splits differ in
@@ -660,7 +683,8 @@ the dev machine.
 - Ticket prices → default none; ranking ignores revenue.
 - Deposits for far-ahead bookings → out of scope.
 - Walk-ins → entered as normal bookings via the Enquiry check.
-- Ticket durations → confirmed by the business on 2026-11-09 (zone-time table in §2).
+- Ticket durations → confirmed by the business on 2026-11-09 (zone-time table in §2); Classic 1.5 h and the new
+  Classic / Classic + CT zone patterns from v0.9 (owner, 2026-12-14).
 - Turnaround with zone routes → setting kept at default 0 (owner, 2026-11-09); revisit if the business wants a
   reset time between groups.
 - Who the M365 admin is → needed at Milestone 5 (real Graph). Until then use the fake.

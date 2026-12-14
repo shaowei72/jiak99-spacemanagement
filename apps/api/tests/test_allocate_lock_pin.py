@@ -83,7 +83,7 @@ def test_allocate_reports_clashing_pins(
     day_file.write_text(
         '{"2026-12-01": ['
         '{"start": "09:00", "type": "PHE+CT", "adults": 5, "route": "ABCD", "pinned": true},'
-        '{"start": "09:00", "type": "CHE", "adults": 5, "route": "AD", "pinned": true}]}',
+        '{"start": "09:00", "type": "CHE", "adults": 5, "route": "ADB", "pinned": true}]}',
         encoding="utf-8",
     )
     assert seed([str(day_file), "--database-url", database_url, "--yes"]) == 0
@@ -241,11 +241,11 @@ def test_unpin_keeps_the_route(client: TestClient, database: Database) -> None:
 
 def test_pinned_groups_stay_put_when_others_book(client: TestClient) -> None:
     session_id = book(client, "09:00", "CLASSIC")
-    client.patch(f"/api/sessions/{session_id}/pin", json={"route": "BA"})
+    client.patch(f"/api/sessions/{session_id}/pin", json={"route": "BAD"})
     for _ in range(2):
         book(client, "09:00", "PREMIUM")
     day = client.post(f"/api/days/{DATE}/allocate").json()
-    assert sessions_of(day)[session_id]["route"] == "BA"
+    assert sessions_of(day)[session_id]["route"] == "BAD"
 
 
 def test_pin_needs_operations_a_real_session_and_a_real_route(client: TestClient) -> None:

@@ -8,10 +8,20 @@ from hypothesis import strategies as st
 
 from engine import Blackout, Settings, Visit, assign, dead_gaps, route_visits
 from engine.dates import add_days, days_between, is_valid_date, to_day_number, weekday
-from engine.rules import ROUTES, START_TIMES, is_valid_route
+from engine.rules import (
+    OLD_RULE_SET,
+    ROUTES,
+    START_TIMES,
+    TicketType,
+    is_valid_route,
+    routes_for,
+    ticket_minutes,
+    zone_minutes_needed,
+    zone_patterns,
+)
 from engine.text import duration_label
-from engine.timeline import round_up_to_grid, window_mask
-from engine_helpers import DEFAULTS, pinned, t
+from engine.timeline import footprint, round_up_to_grid, slot_mask, window_mask
+from engine_helpers import DEFAULTS, pinned, session, t
 
 # --- dates (checked against Python's datetime, which the engine itself doesn't use) ---------
 
@@ -51,15 +61,85 @@ def test_start_times_run_to_20_30() -> None:
 
 def test_number_of_routes_per_ticket() -> None:
     counts = {ticket_type: len(routes) for ticket_type, routes in ROUTES.items()}
-    assert counts == {"TINGKAT": 3, "CLASSIC": 6, "CLASSIC_CT": 12, "PREMIUM": 24, "PREMIUM_CT": 24}
+    assert counts == {
+        "TINGKAT": 3,
+        "CLASSIC": 15,
+        "CLASSIC_CT": 12,
+        "PREMIUM": 24,
+        "PREMIUM_CT": 24,
+    }
 
 
 def test_route_validity() -> None:
-    assert is_valid_route("CLASSIC", "BA")
-    assert is_valid_route("CLASSIC_CT", "BDA")
-    assert not is_valid_route("CLASSIC_CT", "BCA")  # Classic + CT always visits D
+    assert is_valid_route("CLASSIC", "BDA")
+    assert is_valid_route("CLASSIC", "DAD")  # D twice, apart
+    assert is_valid_route("CLASSIC", "ADD")  # D twice, in a row
+    assert not is_valid_route("CLASSIC", "BA")  # a 1 h route from before v0.9
+    assert not is_valid_route("CLASSIC", "ABC")  # Classic always visits D
+    assert is_valid_route("CLASSIC_CT", "BAB")
+    assert is_valid_route("CLASSIC_CT", "BCA")
+    assert not is_valid_route("CLASSIC_CT", "BDA")  # no Sandart since v0.9
     assert not is_valid_route("CLASSIC", "AA")
     assert not is_valid_route("PREMIUM", "")
+    assert not is_valid_route("NOT_A_TICKET", "A")  # type: ignore[arg-type]
+
+
+def test_old_rule_set_keeps_the_rules_from_before_v09() -> None:
+    assert ticket_minutes("CLASSIC", OLD_RULE_SET) == 60
+    assert ticket_minutes("CLASSIC") == 90
+    assert ticket_minutes("PREMIUM", OLD_RULE_SET) == 120  # unchanged tickets are the same
+    assert zone_patterns("CLASSIC_CT", OLD_RULE_SET) == ("ACD", "ABD")
+    assert zone_patterns("PREMIUM", OLD_RULE_SET) == ("ABCD",)
+    assert len(routes_for("CLASSIC", OLD_RULE_SET)) == 6
+    assert routes_for("TINGKAT", OLD_RULE_SET) == ("B", "C", "D")
+    assert is_valid_route("CLASSIC", "BA", OLD_RULE_SET)
+    assert is_valid_route("CLASSIC_CT", "BDA", OLD_RULE_SET)
+    assert not is_valid_route("CLASSIC", "DAD", OLD_RULE_SET)
+    old = session("10:00", "CLASSIC", 4, rule_set=OLD_RULE_SET)
+    assert old.minutes == 60
+
+
+@pytest.mark.parametrize(
+    ("ticket_type", "zone", "minutes"),
+    [
+        ("CLASSIC", "A", 30),
+        ("CLASSIC", "D", 30),  # ABD and ACD visit D once
+        ("CLASSIC", "B", 0),  # ACD and ADD skip B
+        ("CLASSIC_CT", "D", 0),
+        ("PREMIUM_CT", "B", 60),
+        ("TINGKAT", "B", 0),
+    ],
+)
+def test_zone_minutes_needed(ticket_type: TicketType, zone: str, minutes: int) -> None:
+    assert zone_minutes_needed(ticket_type, zone) == minutes
+
+
+def test_visits_in_a_row_in_one_zone_are_one_visit() -> None:
+    assert route_visits(t("09:00"), "CLASSIC", "ADD") == (
+        Visit("A", t("09:00"), t("09:30")),
+        Visit("D", t("09:30"), t("10:30")),
+    )
+    assert route_visits(t("09:00"), "CLASSIC", "DAD") == (
+        Visit("D", t("09:00"), t("09:30")),
+        Visit("A", t("09:30"), t("10:00")),
+        Visit("D", t("10:00"), t("10:30")),
+    )
+
+
+def test_turnaround_comes_after_a_doubled_visit_only_once() -> None:
+    place = footprint(t("09:00"), "CLASSIC", "ADD", 30)
+    # A is reset 09:30–10:00; D only after its hour, 10:30–11:00 (never between its own visits).
+    assert place.resets == slot_mask("A", t("09:30"), t("10:00")) | slot_mask(
+        "D", t("10:30"), t("11:00")
+    )
+
+
+def test_reset_never_covers_the_groups_own_return() -> None:
+    place = footprint(t("09:00"), "CLASSIC", "DAD", 60)
+    # The reset after D 09:00–09:30 would run to 10:30, but the group is back in D at 10:00.
+    assert place.resets & place.visits == 0
+    assert place.resets & slot_mask("D", t("09:30"), t("10:00"))
+    assert place.resets & slot_mask("D", t("10:00"), t("10:30")) == 0
 
 
 def test_premium_ct_visits() -> None:
@@ -74,7 +154,7 @@ def test_premium_ct_visits() -> None:
 def test_duration_labels() -> None:
     assert [duration_label(ticket_type) for ticket_type in ROUTES] == [
         "30 min",
-        "1 h",
+        "1.5 h",
         "1.5 h",
         "2 h",
         "3 h",

@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from engine.rules import TICKET_MINUTES, TicketType
+from engine.rules import RULE_SET, TicketType, ticket_minutes
 
 SessionStatus = Literal["open", "locked", "in_progress", "done"]
 
@@ -20,6 +20,8 @@ class Session:
     people in this session.
     `route` is the zone letters in visiting order, e.g. 'ABDC'. It is None while the session is
     "floating" (the app hasn't fixed an order yet).
+    `rule_set` is the rules its booking was sold under (rules.RULE_SET, or rules.OLD_RULE_SET for
+    bookings made before SPEC v0.9): it decides the stay and the routes the group may take.
     """
 
     id: str
@@ -31,6 +33,7 @@ class Session:
     route: str | None = None
     pinned: bool = False
     status: SessionStatus = "open"
+    rule_set: int = RULE_SET
 
     @property
     def headcount(self) -> int:
@@ -38,7 +41,8 @@ class Session:
 
     @property
     def minutes(self) -> int:
-        return TICKET_MINUTES[self.ticket_type]
+        """How long the group stays, under its rule set."""
+        return ticket_minutes(self.ticket_type, self.rule_set)
 
     @property
     def is_fixed(self) -> bool:

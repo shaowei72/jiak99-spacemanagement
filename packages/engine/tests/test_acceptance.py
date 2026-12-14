@@ -1,4 +1,4 @@
-"""SPEC §7 acceptance tests T1–T17 (v0.4 zone routes). These must always pass."""
+"""SPEC §7 acceptance tests T1–T20 (zone routes; v0.9 zone patterns). These must always pass."""
 
 from engine import (
     DayState,
@@ -13,7 +13,7 @@ from engine import (
     dead_gaps,
     route_visits,
 )
-from engine.rules import TicketType
+from engine.rules import OLD_RULE_SET, TicketType
 from engine_helpers import DEFAULTS, TODAY, enquiry, pinned, schedule, session, t
 
 
@@ -46,16 +46,17 @@ def full_morning() -> dict[str, DayState]:
     return schedule(*(session("09:00", "PREMIUM", 25) for _ in range(4)))
 
 
-def test_t1_classic_visits_a_and_one_other_zone() -> None:
+def test_t1_classic_visits_a_d_and_one_more_zone() -> None:
     result = check_enquiry(schedule(), DEFAULTS, enquiry("09:00", "CLASSIC", 10), today=TODAY)
 
     assert result.verdict == "ACCEPT_GOOD"
     route = new_route(result)
-    assert len(route) == 2
-    assert "A" in route
-    assert route.replace("A", "") in ("B", "C", "D")
+    assert len(route) == 3
+    assert route.count("A") == 1
+    assert "D" in route
+    assert route.replace("A", "").replace("D", "", 1) in ("B", "C", "D")
     visits = visits_of("09:00", "CLASSIC", route)
-    assert (visits[0].start, visits[-1].end) == (t("09:00"), t("10:00"))
+    assert (visits[0].start, visits[-1].end) == (t("09:00"), t("10:30"))
 
 
 def test_t2_spare_seats_in_a_taken_zone_are_not_sold() -> None:
@@ -99,11 +100,12 @@ def test_t5_ending_after_close_suggests_earlier_never_tingkat() -> None:
 
     assert result.verdict == "NOT_POSSIBLE"
     assert "21:00 close" in result.reason
-    assert first_alternatives(result, 1) == [(TODAY, t("20:00"), "CLASSIC", "ACCEPT_GOOD")]
+    # 20:00 would end at 21:30, so the first time that fits is an hour earlier.
+    assert first_alternatives(result, 1) == [(TODAY, t("19:30"), "CLASSIC", "ACCEPT_GOOD")]
     assert all(a.ticket_type != "TINGKAT" for a in result.alternatives)
 
 
-def test_t6_classic_that_strands_b_and_c_is_costly() -> None:
+def test_t6_classic_that_strands_c_is_costly() -> None:
     day = schedule(
         pinned("19:00", "PREMIUM", "ABCD"),
         pinned("19:00", "PREMIUM", "BCDA"),
@@ -112,9 +114,9 @@ def test_t6_classic_that_strands_b_and_c_is_costly() -> None:
     result = check_enquiry(day, DEFAULTS, enquiry("19:00", "CLASSIC", 5), today=TODAY)
 
     assert result.verdict == "ACCEPT_COSTLY"
-    assert new_route(result) == "DA"
-    assert result.dead_minutes_delta == 60
-    assert "B 20:00–20:30 and C 20:30–21:00" in result.reason
+    assert new_route(result) == "DAB"
+    assert result.dead_minutes_delta == 30
+    assert "leaves C 20:30–21:00 unsellable" in result.reason
     assert first_alternatives(result, 1) == [(TODAY, t("19:00"), "PREMIUM", "ACCEPT_GOOD")]
     assert result.alternatives[0].change_summary == "PHE instead of CHE"
 
@@ -142,14 +144,16 @@ def test_t8_pinned_route_never_moves() -> None:
     assert plan.route_of[fixed.id] == "ABCD"
 
 
-def test_t9_turnaround_sends_the_group_to_a_last() -> None:
+def test_t9_turnaround_sends_the_group_to_c_first() -> None:
     settings = Settings(turnaround_minutes=15)
-    fixed = pinned("09:00", "CLASSIC", "AD")
+    fixed = pinned("09:00", "CLASSIC", "ADB")
     result = check_enquiry(schedule(fixed), settings, enquiry("09:30", "CLASSIC", 4), today=TODAY)
 
     assert result.verdict != "NOT_POSSIBLE"
+    # A is being reset at 09:30, D is in use at 09:30 and reset at 10:00, and B at 09:30 would
+    # be reset into the pinned group's B visit at 10:00.
     route = new_route(result)
-    assert route in ("BA", "CA")
+    assert route == "CAD"
 
     booked = session("09:30", "CLASSIC", 4, route=route, pinned=True)
     plan = assign((fixed, booked), settings)
@@ -179,16 +183,16 @@ def test_t10_last_day_of_window_is_allowed() -> None:
     assert result.verdict == "ACCEPT_GOOD"
 
 
-def test_t11_two_small_groups_sell_out_zone_a() -> None:
-    """A zone slot taken by any group is sold out, even with 24 seats left."""
+def test_t11_two_small_groups_sell_out_zone_d() -> None:
+    """A zone slot taken by any group is sold out, even with 29 seats left."""
     day = schedule(
-        session("10:00", "CLASSIC", 1, route="AD"),
-        session("10:00", "CLASSIC", 1, route="DA"),
+        pinned("10:00", "CLASSIC", "ADD", people=1),
+        pinned("10:00", "CLASSIC", "DAB", people=1),
     )
     result = check_enquiry(day, DEFAULTS, enquiry("10:00", "CLASSIC", 1), today=TODAY)
 
     assert result.verdict == "NOT_POSSIBLE"
-    assert result.reason == "Zone A is in use 10:00–11:00."
+    assert result.reason == "Zone D is in use 10:00–11:30."
 
 
 def test_t12_group_of_31_splits_16_and_15() -> None:
@@ -199,11 +203,13 @@ def test_t12_group_of_31_splits_16_and_15() -> None:
     assert result.placement.new_sessions == (16, 15)
 
 
-def test_t13_three_classic_groups_cannot_share_zone_a() -> None:
-    result = check_enquiry(schedule(), DEFAULTS, enquiry("10:00", "CLASSIC", 61), today=TODAY)
+def test_t13_four_classic_groups_cannot_share_zone_a() -> None:
+    result = check_enquiry(schedule(), DEFAULTS, enquiry("09:00", "CLASSIC", 91), today=TODAY)
 
     assert result.verdict == "NOT_POSSIBLE"
-    assert "Zone A has room for only 2 groups" in result.reason
+    assert "2 groups" not in result.reason
+    assert "4 groups (23 + 23 + 23 + 22)" in result.reason
+    assert "Zone A has room for only 3 groups in 09:00–10:30" in result.reason
     assert "Try booking part of the group at another time." in result.reason
     # An upgrade is offered; which one comes first is not fixed (SPEC §7 T13).
     upgrades = {a.ticket_type for a in result.alternatives if a.verdict == "ACCEPT_GOOD"}
@@ -229,12 +235,14 @@ def test_t15_premium_ct_spends_an_unbroken_hour_in_b_and_c() -> None:
     assert (visits[0].start, visits[-1].end) == (t("09:00"), t("12:00"))
 
 
-def test_t16_classic_avoids_a_taken_zone_d() -> None:
+def test_t16_classic_waits_for_a_taken_zone_d() -> None:
     day = schedule(pinned("10:00", "TINGKAT", "D"), pinned("10:30", "TINGKAT", "D"))
     result = check_enquiry(day, DEFAULTS, enquiry("10:00", "CLASSIC", 10), today=TODAY)
 
     assert result.verdict != "NOT_POSSIBLE"
-    assert sorted(new_route(result)) in (["A", "B"], ["A", "C"])
+    route = new_route(result)
+    assert route.endswith("D")
+    assert sorted(route[:2]) in (["A", "B"], ["A", "C"])
 
 
 def test_t17_classic_ct_uses_b_when_c_is_taken() -> None:
@@ -246,4 +254,45 @@ def test_t17_classic_ct_uses_b_when_c_is_taken() -> None:
     result = check_enquiry(day, DEFAULTS, enquiry("10:00", "CLASSIC_CT", 10), today=TODAY)
 
     assert result.verdict != "NOT_POSSIBLE"
-    assert sorted(new_route(result)) == ["A", "B", "D"]
+    assert new_route(result) in ("ABB", "BAB", "BBA")
+
+
+def test_t18_classic_visits_d_twice_around_a() -> None:
+    taken = [
+        pinned(start, "TINGKAT", zone) for zone in "BC" for start in ("09:00", "09:30", "10:00")
+    ]
+    day = schedule(*taken, pinned("09:30", "TINGKAT", "D"))
+    result = check_enquiry(day, DEFAULTS, enquiry("09:00", "CLASSIC", 6), today=TODAY)
+
+    assert result.verdict != "NOT_POSSIBLE"
+    assert new_route(result) == "DAD"
+    visits = visits_of("09:00", "CLASSIC", "DAD")
+    assert [(v.zone_id, v.start, v.end) for v in visits] == [
+        ("D", t("09:00"), t("09:30")),
+        ("A", t("09:30"), t("10:00")),
+        ("D", t("10:00"), t("10:30")),
+    ]
+
+
+def test_t19_reset_never_blocks_the_groups_own_return() -> None:
+    settings = Settings(turnaround_minutes=45)
+    fixed = pinned("09:00", "CLASSIC", "DAD")
+    assert assign((fixed,), settings).ok  # the pinned route stays valid
+
+    result = check_enquiry(schedule(fixed), settings, enquiry("09:30", "TINGKAT", 4), today=TODAY)
+
+    assert result.verdict != "NOT_POSSIBLE"
+    assert new_route(result) in ("B", "C")  # D 09:30–10:00 is being reset
+
+
+def test_t20_booking_made_before_v09_keeps_its_one_hour() -> None:
+    old = session("20:00", "CLASSIC", 6, route="AB", pinned=True, rule_set=OLD_RULE_SET)
+    result = check_enquiry(schedule(old), DEFAULTS, enquiry("19:30", "CLASSIC", 5), today=TODAY)
+
+    assert result.verdict != "NOT_POSSIBLE"
+    assert old.minutes == 60
+    visits = visits_of("20:00", "CLASSIC", "AB")
+    assert (visits[0].start, visits[-1].end) == (t("20:00"), t("21:00"))
+    plan = assign((old,), DEFAULTS)
+    assert plan.ok
+    assert plan.route_of[old.id] == "AB"

@@ -2,7 +2,7 @@
 
 For everyone who takes bookings or runs the day. Today that is the owner, on the owner's laptop.
 
-*Version 1.1, 2026-12-09 (30 people per zone). Please say what is unclear or wrong: the guide is improved from your feedback and updated
+*Version 1.2, 2026-12-14 (CHE 1.5 h; new zones for CHE and CHE+CT). Version 1.1, 2026-12-09 (30 people per zone). Please say what is unclear or wrong: the guide is improved from your feedback and updated
 with every change you can see. The pictures use made-up sample data; dates show as your computer shows them (e.g. 04/12/2026).*
 
 **The app is live (since early December 2026).** Everything you book, change or cancel in it shows in the real
@@ -57,20 +57,21 @@ Jiak99 has four zones. Each takes up to 30 people and has its own activity:
 | **D** | Sandart |
 
 A group moves from zone to zone, 30 minutes at a time, back to back. The order it visits them is its
-**route**, written as zone letters: `ABDC` means A first, then B, then D, then C. The app chooses the route.
+**route**, written as zone letters: `ABDC` means A first, then B, then D, then C. A letter twice means two
+half-hours in that zone: `ADD` is A, then an hour in D; `DAD` is D, A, then D again. The app chooses the route.
 
 | Ticket | Short name | Zones | Length |
 | --- | --- | --- | --- |
 | Tingkat Meals | **Tingkat** | one of B, C or D | 30 min |
-| Classic Hawker Experience | **CHE** | A + one of B, C or D | 1 h |
-| Classic Hawker Experience + Chef's Table | **CHE+CT** | A + D + one of B or C | 1.5 h |
+| Classic Hawker Experience | **CHE** | A and D, plus one more of B, C or D (ABD, ACD or ADD) | 1.5 h |
+| Classic Hawker Experience + Chef's Table | **CHE+CT** | A, plus B or C twice or one of each (ABB, ACC or ABC); no Sandart | 1.5 h |
 | Premium Hawker Experience | **PHE** | A, B, C and D | 2 h |
 | Premium Hawker Experience + Chef's Table | **PHE+CT** | A 30 min, B 1 h, C 1 h, D 30 min | 3 h |
 
 The rules the app keeps to:
 
 - **Open 09:00–21:00, every day.** Start times are on the hour and half hour, 09:00 to 20:30. A visit must end by
-  21:00, so the latest start is 20:30 for Tingkat, 20:00 for CHE, 19:30 for CHE+CT, 19:00 for PHE and 18:00 for
+  21:00, so the latest start is 20:30 for Tingkat, 19:30 for CHE and CHE+CT, 19:00 for PHE and 18:00 for
   PHE+CT.
 - **One group per zone at a time.** While a group is in a zone, nobody else can use that zone, even if the group
   is small. Spare seats are never sold to another group.
@@ -80,6 +81,11 @@ The rules the app keeps to:
 - **Bookings made before 9 December 2026** (when a zone took 25) keep their split, e.g. 26 → 13 + 13. If you
   change such a booking's date, time, ticket or number of people, it is checked again like a new booking and
   split by 30 (a group of 26 then becomes one group).
+- **Bookings made before the longer CHE (December 2026) keep the old rules:** a CHE stays 1 h (A + one of B, C or
+  D), and a CHE+CT keeps its Sandart (A + D + B or C). Outlook shows them with their old times. If you change such
+  a booking's date, time, ticket or number of people (in the app or in Outlook), it is checked again like a new
+  booking and gets the new rules: a CHE then lasts 1.5 h, and can start at 19:30 at the latest. Changing only the
+  notes or customer details keeps the old rules.
 - **Bookings from today up to six months ahead.**
 - **No holds.** An enquiry is either booked or nothing is kept. There are no "soft blocks".
 
@@ -104,7 +110,7 @@ The answer appears under the form, in one of three colours:
 | --- | --- | --- |
 | **Good fit** (green) | It fits and wastes nothing | Book it |
 | **Fits, at a cost** (amber) | It fits, but leaves zone time nobody else can use | Book it, or offer one of the alternatives below it if the customer is flexible |
-| **Not possible** (red) | It doesn't fit. The line under it says why, e.g. "Zone A is in use 10:00–11:00" | Offer an alternative |
+| **Not possible** (red) | It doesn't fit. The line under it says why, e.g. "Zones A and D are in use 10:00–11:30" | Offer an alternative |
 
 ![Check and book: a PHE for 12 at 10:00 is a "Good fit", with a Book this button](images/check-good-fit.png)
 
@@ -126,9 +132,9 @@ Under the answer, up to three **Alternatives** that are better than what was ask
 Each shows what changes ("Start 11:00 instead of 10:30") and what it gains ("Fits with no unsellable slots").
 Press its **Book** button to book that one instead.
 
-!["Fits, at a cost" for a PHE+CT at 17:00, with three alternatives: an hour earlier, the day before, or half an hour earlier](images/check-at-a-cost.png)
+!["Fits, at a cost" for a PHE+CT at 17:00, with three alternatives: half an hour earlier, an hour earlier, or the day before](images/check-at-a-cost.png)
 
-!["Not possible" for 36 people at 10:00 (two groups of 18 need two D slots), with alternatives](images/check-not-possible.png)
+!["Not possible" for a CHE+CT of 36 at 10:00 (two groups of 18 find no order of zones around the other groups), with alternatives](images/check-not-possible.png)
 
 
 ### Times that fit
