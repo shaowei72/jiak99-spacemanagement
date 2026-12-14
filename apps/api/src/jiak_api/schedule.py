@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Any, cast
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from engine import Blackout, DayState, Price, Schedule, Settings
 from engine import Session as EngineSession
@@ -46,6 +46,7 @@ def load_schedule(db: Session, first: str, last: str) -> Schedule:
     sessions_by_date: dict[str, list[EngineSession]] = {}
     session_rows = db.scalars(
         select(models.Session)
+        .options(joinedload(models.Session.booking))  # for each session's rule set
         .where(models.Session.date >= first, models.Session.date <= last)
         .order_by(models.Session.date, models.Session.start, models.Session.id)
     )
@@ -88,6 +89,7 @@ def without_sessions(schedule: Schedule, session_ids: Collection[str]) -> Schedu
 
 
 def to_engine_session(row: models.Session) -> EngineSession:
+    """The engine's view of a stored session; its rule set comes from its booking."""
     return EngineSession(
         id=row.id,
         date=row.date,
@@ -98,4 +100,5 @@ def to_engine_session(row: models.Session) -> EngineSession:
         route=row.route,
         pinned=row.pinned,
         status=cast(SessionStatus, row.status),
+        rule_set=row.booking.rule_set,
     )

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from engine import Enquiry, EnquiryResult, check_enquiry
 from engine.evaluate import group_sizes
-from engine.rules import TicketType
+from engine.rules import RULE_SET, TicketType
 from engine.text import format_time
 from graph.richtext import clean_notes
 from jiak_api import audit, models
@@ -287,16 +287,22 @@ def enquiry_of(booking: models.Booking) -> Enquiry:
 def move_booking(booking: models.Booking, wanted: Enquiry) -> None:
     """Give the booking its new slot and headcount, and update its sessions to match.
 
-    Same date, time and ticket type, and still the same number of sub-groups: the sessions keep
-    their ids and routes; only the headcount changes. Anything else: new floating sessions.
+    The booking was re-checked like a new one, so it now follows the current rules (RULE_SET),
+    also if it was made under earlier ones.
+
+    Same date, time, ticket type and rules, and still the same number of sub-groups: the sessions
+    keep their ids and routes; only the headcount changes. Anything else: new floating sessions
+    (a route from the old rules, like a 1 h Classic's 'AB', isn't valid under the new ones).
     """
     parts = split_group(wanted.adults, wanted.children)
     same_slot = (
         wanted.date == booking.date
         and wanted.start == booking.start
         and wanted.ticket_type == booking.ticket_type
+        and booking.rule_set == RULE_SET
         and len(parts) == len(booking.sessions)
     )
+    booking.rule_set = RULE_SET
     booking.date = wanted.date
     booking.start = wanted.start
     booking.ticket_type = wanted.ticket_type

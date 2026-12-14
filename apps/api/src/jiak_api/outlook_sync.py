@@ -94,6 +94,7 @@ def booking_info(booking: models.Booking) -> BookingInfo:
         status=booking.status.replace("_", "-"),  # 'no_show' -> 'no-show'
         contact=contact_text(booking.customer),
         notes=booking.notes,
+        rule_set=booking.rule_set,
     )
 
 

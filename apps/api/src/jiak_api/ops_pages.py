@@ -23,7 +23,6 @@ from engine.rules import (
     CLOSE,
     MAX_GROUP_SIZE,
     OPEN,
-    TICKET_MINUTES,
     TICKET_NAMES,
     TICKET_SHORT_NAMES,
     TICKET_TYPES,
@@ -32,6 +31,7 @@ from engine.rules import (
     ZONES,
     TicketType,
     is_valid_route,
+    ticket_minutes,
 )
 from engine.text import format_time
 from jiak_api import business_settings, models, overview, plan
@@ -299,9 +299,9 @@ def build_timeline(db: Session, view: DayOut) -> tuple[list[ZoneRow], list[Sessi
         route = view.assignment.get(session.id, session.route or "?")
         start = parse_minutes(session.start)
         ticket_type = cast(TicketType, session.ticket_type)
-        end = start + TICKET_MINUTES[ticket_type]
+        end = start + ticket_minutes(ticket_type, booking.rule_set)
         people = session.adults + session.children
-        if is_valid_route(ticket_type, route):
+        if is_valid_route(ticket_type, route, booking.rule_set):
             for visit in route_visits(start, ticket_type, route):
                 left, width = position(visit.start, visit.end)
                 title = (

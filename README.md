@@ -11,11 +11,11 @@ one group, however few people are in it. Groups over 30 are split evenly into su
 (at most 120 people per booking); a booking keeps the split it was made with until its date, time, ticket or
 headcount changes.
 
-| Code | Label | Ticket | Zones (the app picks one set and the order) | Length |
+| Code | Label | Ticket | Zone patterns (the app picks one and the order; a letter = 30 min) | Length |
 | --- | --- | --- | --- | --- |
 | `TINGKAT` | Tingkat | Tingkat Meals | B, C or D | 30 min |
-| `CLASSIC` | CHE | Classic Hawker Experience | A + one of B, C, D | 1 h |
-| `CLASSIC_CT` | CHE+CT | Classic Hawker Experience + Chef's Table | A + D + one of B, C | 1.5 h |
+| `CLASSIC` | CHE | Classic Hawker Experience | ABD, ACD or ADD (D twice, together or apart) | 1.5 h |
+| `CLASSIC_CT` | CHE+CT | Classic Hawker Experience + Chef's Table | ABB, ACC or ABC (no Sandart) | 1.5 h |
 | `PREMIUM` | PHE | Premium Hawker Experience | A, B, C, D | 2 h |
 | `PREMIUM_CT` | PHE+CT | Premium Hawker Experience + Chef's Table | A 30 min, B 1 h, C 1 h, D 30 min | 3 h |
 
@@ -44,6 +44,10 @@ starts at sign-in. Status report of 2026-12-09: all healthy.
 The M365 admin's setup is complete, and the connection was tried on the test mailbox before `operations@`. Milestone 5
 is done, with the user guide at version 1.0 ([docs/USER-GUIDE.md](docs/USER-GUIDE.md)). Open: 5 Outlook events
 marked "Needs format", for the owner once the details are known.
+
+**After pulling SPEC v0.9 (longer Classic):** run `uv run alembic upgrade head` (the laptop's update script does
+this). Every booking that exists then is marked as made under the old rules, so a CHE booked before stays 1 h until
+its date, time, ticket or headcount is changed.
 
 **After pulling Milestone 3R:** run `uv run alembic upgrade head`. Stored zones can't become routes, so every
 existing group becomes unplanned (no route, not pinned) until the day is allocated again. Old example data may not

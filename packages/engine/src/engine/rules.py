@@ -20,9 +20,11 @@ TICKET_TYPES: Final[tuple[TicketType, ...]] = (
     "PREMIUM_CT",
 )
 
+# How long each ticket stays, under the current rules (SPEC v0.9). See RULE_SET below for
+# bookings made under earlier rules.
 TICKET_MINUTES: Final[Mapping[TicketType, int]] = {
     "TINGKAT": 30,
-    "CLASSIC": 60,
+    "CLASSIC": 90,
     "CLASSIC_CT": 90,
     "PREMIUM": 120,
     "PREMIUM_CT": 180,
@@ -89,43 +91,97 @@ ZONE_CAPACITY: Final = 30
 # The most people one booking can take: every zone full at one start time (4 x 30 = 120).
 MAX_GROUP_SIZE: Final = len(ZONES) * ZONE_CAPACITY
 
-# The zone sets each ticket may use (the app picks one). Each zone in the set is visited once.
-ZONE_SETS: Final[Mapping[TicketType, tuple[str, ...]]] = {
+# The zone patterns each ticket may use (the app picks one, and the order of its visits).
+# Each letter is one visit to that zone. A letter twice means two visits, together (ADD: one hour
+# in D) or apart (DAD).
+ZONE_PATTERNS: Final[Mapping[TicketType, tuple[str, ...]]] = {
     "TINGKAT": ("B", "C", "D"),
-    "CLASSIC": ("AD", "AB", "AC"),
-    "CLASSIC_CT": ("ACD", "ABD"),
+    "CLASSIC": ("ABD", "ACD", "ADD"),
+    "CLASSIC_CT": ("ABB", "ACC", "ABC"),  # no Sandart (D)
     "PREMIUM": ("ABCD",),
-    "PREMIUM_CT": ("ABCD",),
+    "PREMIUM_CT": ("ABCD",),  # B and C are an hour each: see LONG_VISITS
 }
 
-VISIT_MINUTES: Final = 30  # time in each zone, except the longer visits below
+VISIT_MINUTES: Final = 30  # time of one visit, except the longer visits below
 LONG_VISITS: Final[Mapping[TicketType, Mapping[str, int]]] = {
     "PREMIUM_CT": {"B": 60, "C": 60},
 }
 
 
 def visit_minutes(ticket_type: TicketType, zone: str) -> int:
-    """How long a group with this ticket stays in `zone`."""
+    """How long one visit to `zone` lasts for a group with this ticket."""
     return LONG_VISITS.get(ticket_type, {}).get(zone, VISIT_MINUTES)
 
 
-def _all_routes(ticket_type: TicketType) -> tuple[str, ...]:
-    """Every order of every allowed zone set, e.g. CLASSIC -> ('AB', 'AC', 'AD', 'BA', ...)."""
-    routes = {
-        "".join(order) for zone_set in ZONE_SETS[ticket_type] for order in permutations(zone_set)
-    }
+def _routes_of(patterns: tuple[str, ...]) -> tuple[str, ...]:
+    """Every order of every pattern, each once: ('ADD',) -> ('ADD', 'DAD', 'DDA')."""
+    routes = {"".join(order) for pattern in patterns for order in permutations(pattern)}
     return tuple(sorted(routes))
 
 
-# A route is the zone letters in visiting order, e.g. 'ABDC'.
+# A route is the zone letters in visiting order, one letter per visit, e.g. 'ABDC' or 'DAD'.
 ROUTES: Final[Mapping[TicketType, tuple[str, ...]]] = {
-    ticket_type: _all_routes(ticket_type) for ticket_type in TICKET_TYPES
+    ticket_type: _routes_of(ZONE_PATTERNS[ticket_type]) for ticket_type in TICKET_TYPES
 }
 
 
-def is_valid_route(ticket_type: TicketType, route: str) -> bool:
-    """True if `route` visits exactly one of the ticket's zone sets, each zone once."""
-    return route in ROUTES.get(ticket_type, ())
+# --- rule sets: bookings made under earlier rules ---------------------------------------------
+#
+# A booking keeps the rules it was sold under until its date, time, ticket or headcount changes
+# (SPEC §2 "Bookings made under earlier rules"). Rule set 1 is everything before SPEC v0.9;
+# below is only what it did differently.
+
+OLD_RULE_SET: Final = 1  # bookings made before v0.9 (2026-12-14)
+RULE_SET: Final = 2  # the current rules: every new or re-checked booking
+
+OLD_TICKET_MINUTES: Final[Mapping[TicketType, int]] = {"CLASSIC": 60}
+OLD_ZONE_PATTERNS: Final[Mapping[TicketType, tuple[str, ...]]] = {
+    "CLASSIC": ("AD", "AB", "AC"),
+    "CLASSIC_CT": ("ACD", "ABD"),
+}
+OLD_ROUTES: Final[Mapping[TicketType, tuple[str, ...]]] = {
+    ticket_type: _routes_of(patterns) for ticket_type, patterns in OLD_ZONE_PATTERNS.items()
+}
+
+
+def ticket_minutes(ticket_type: TicketType, rule_set: int = RULE_SET) -> int:
+    """How long a group with this ticket stays, under its rule set."""
+    if rule_set == OLD_RULE_SET and ticket_type in OLD_TICKET_MINUTES:
+        return OLD_TICKET_MINUTES[ticket_type]
+    return TICKET_MINUTES[ticket_type]
+
+
+def zone_patterns(ticket_type: TicketType, rule_set: int = RULE_SET) -> tuple[str, ...]:
+    """The zone patterns a group with this ticket may use, under its rule set."""
+    if rule_set == OLD_RULE_SET and ticket_type in OLD_ZONE_PATTERNS:
+        return OLD_ZONE_PATTERNS[ticket_type]
+    return ZONE_PATTERNS[ticket_type]
+
+
+def routes_for(ticket_type: TicketType, rule_set: int = RULE_SET) -> tuple[str, ...]:
+    """Every route a group with this ticket may take, under its rule set."""
+    if rule_set == OLD_RULE_SET and ticket_type in OLD_ROUTES:
+        return OLD_ROUTES[ticket_type]
+    return ROUTES[ticket_type]
+
+
+def is_valid_route(ticket_type: TicketType, route: str, rule_set: int = RULE_SET) -> bool:
+    """True if `route` makes exactly the visits of one of the ticket's patterns, in any order."""
+    if ticket_type not in ROUTES:
+        return False
+    return route in routes_for(ticket_type, rule_set)
+
+
+def zone_minutes_needed(ticket_type: TicketType, zone: str, rule_set: int = RULE_SET) -> int:
+    """The least time any route of this ticket spends in `zone`; 0 if some route skips it.
+
+    CLASSIC: A -> 30 and D -> 30 (every pattern has them), B -> 0 (ACD and ADD skip it).
+    """
+    least: int | None = None
+    for pattern in zone_patterns(ticket_type, rule_set):
+        minutes = pattern.count(zone) * visit_minutes(ticket_type, zone)
+        least = minutes if least is None else min(least, minutes)
+    return least or 0
 
 
 # --- the day ------------------------------------------------------------------------------------

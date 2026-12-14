@@ -108,6 +108,7 @@ def sample_booking(session: EngineSession, number: int) -> models.Booking:
         status="confirmed",
         notes="Sample data from uv run seed",
         created_by=SEED_ACTOR,
+        rule_set=session.rule_set,
     )
     for adults, children in parts:
         booking.sessions.append(

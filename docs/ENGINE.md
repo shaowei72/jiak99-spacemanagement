@@ -1,6 +1,6 @@
 # How the engine works
 
-A plain-English tour of `packages/engine` (SPEC v0.4, zone routes). File names point to the code that does each
+A plain-English tour of `packages/engine` (SPEC v0.4 zone routes, v0.9 zone patterns). File names point to the code that does each
 part.
 
 ## 1. The picture it works with
@@ -19,7 +19,13 @@ Each cell is free, holds a group, is being reset (turnaround), or is blacked out
 
 A **route** is a path through the grid. A PHE group at 10:00 on route `ADBC` takes A 10:00, D 10:30, B 11:00 and
 C 11:30: a staircase of four cells. Its **footprint** is the set of cells it takes. A PHE+CT route takes two cells
-in a row in B and in C (its 60-minute visits).
+in a row in B and in C (its 60-minute visits). A CHE may visit D twice: `ADD` takes two D cells in a row (one visit
+of an hour), `DAD` takes D, then A, then D again. Turnaround comes after each visit, never between a group's own
+visits, and a group's reset never covers its own later visit to the zone.
+
+**Rule sets.** Bookings made before SPEC v0.9 keep the old rules (a 1 h CHE on `AB`, `AC` or `AD`; a CHE+CT with
+Sandart) until they are changed. Each `Session` carries its `rule_set`; its length and the routes it may take come
+from `ticket_minutes`, `routes_for` and `is_valid_route` in `rules.py`. New groups always get the current rules.
 
 **Speed trick (`timeline.py`):** the 96 cells are stored as the 96 bits of one whole number (a "mask"). Bit
 `zone × 24 + slot` is 1 if that cell is in the set. "Do these two routes clash?" is then a single operation,
@@ -99,13 +105,13 @@ Take "10:00 · PHE · 10":
 2. **After:** add the new group (split evenly if over 30, e.g. 40 → 20 + 20) as groups with no fixed route yet, and
    plan the day.
    - **Not possible:** no plan exists. The reason only says what is true in *every* plan of the day, e.g.
-     "Zone A is in use 10:00–11:00." A slot counts as in use only if no plan can keep it free, so a group the
+     "Zone A is in use 10:00–11:30." A slot counts as in use only if no plan can keep it free, so a group the
      app could move elsewhere is never blamed. (The engine asks for a plan that keeps that one slot free; if
      there is none, the slot is in use.)
 3. **Before** (only when it fits): the best plan for the day as it is, giving dead slots *before*.
    - **Good:** dead slots after = before.
-   - **Costly:** dead slots went up. The reason lists the new dead cells, e.g. "leaves B 20:00–20:30 and
-     C 20:30–21:00 unsellable."
+   - **Costly:** dead slots went up. The reason lists the new dead cells, e.g. "leaves C 20:30–21:00
+     unsellable."
 4. **Alternatives:** the same check runs on about 25 variations:
    - start ±30 and ±60 minutes;
    - upgrades only: never a downgrade, never Tingkat as a replacement;
@@ -122,7 +128,7 @@ booking's route can change until ops locks the day, and why the Outlook title sh
 
 | File | What it does |
 | --- | --- |
-| `rules.py` | Tickets, zone sets, visit lengths, every possible route (`ROUTES`), opening hours |
+| `rules.py` | Tickets, zone patterns, visit lengths, every possible route (`ROUTES`), rule sets, opening hours |
 | `model.py` | `Session` (a group with an optional route), `DayState`, `Settings`, `Enquiry` |
 | `timeline.py` | The grid as masks, route footprints, the dead-slot rule (`dead_mask`), `dead_gaps` for display |
 | `assign.py` | The two searches: `_can_finish` (fit) and `_best` (fewest dead slots) |

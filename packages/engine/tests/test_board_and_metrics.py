@@ -12,7 +12,7 @@ from engine import (
     seat_hour_use,
     zone_hour_use,
 )
-from engine.rules import TicketType
+from engine.rules import OLD_RULE_SET, TicketType
 from engine_helpers import DEFAULTS, TODAY, pinned, schedule, session, t
 
 
@@ -67,7 +67,9 @@ def test_metrics_with_prices_for_some_ticket_types_only() -> None:
     day = schedule(session("09:00", "PREMIUM", 10), session("09:00", "CLASSIC", 10))[TODAY]
     premium_only: dict[TicketType, Price] = {"PREMIUM": Price(2000, 1000)}
     metrics = day_metrics(day, Settings(prices=premium_only))
-    assert metrics.revenue_per_zone_hour_cents == pytest.approx(10 * 2000 / 3)
+    assert metrics.revenue_per_zone_hour_cents == pytest.approx(
+        10 * 2000 / 3.5
+    )  # PHE 2 h + CHE 1.5 h
 
 
 def test_metrics_of_an_empty_day() -> None:
@@ -81,7 +83,7 @@ def test_metrics_of_an_empty_day() -> None:
 def test_metrics_of_a_day_with_clashing_pins() -> None:
     clash = schedule(
         pinned("09:00", "PREMIUM_CT", "ABCD"),
-        pinned("09:00", "CLASSIC", "AD"),  # both in A at 09:00
+        pinned("09:00", "CLASSIC", "ADB"),  # both in A at 09:00
     )[TODAY]
     assert day_metrics(clash, DEFAULTS).dead_gap_hours is None
 
@@ -89,6 +91,9 @@ def test_metrics_of_a_day_with_clashing_pins() -> None:
 def test_usage_without_the_full_metrics() -> None:
     """The 6-month calendar uses these two alone (no zone plan needed)."""
     day = schedule(session("09:00", "PREMIUM_CT", 30), session("12:00", "CLASSIC", 10))[TODAY]
-    assert seat_hour_use(day.sessions) == pytest.approx((30 * 3 + 10 * 1) / 1440)
-    assert zone_hour_use(day.sessions) == pytest.approx(4 / 48)
+    assert seat_hour_use(day.sessions) == pytest.approx((30 * 3 + 10 * 1.5) / 1440)
+    assert zone_hour_use(day.sessions) == pytest.approx(4.5 / 48)
+    # A booking made before v0.9 still counts its 1 h Classic.
+    old = session("12:00", "CLASSIC", 10, rule_set=OLD_RULE_SET)
+    assert zone_hour_use((old,)) == pytest.approx(1 / 48)
     assert seat_hour_use(()) == 0

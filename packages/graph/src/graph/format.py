@@ -13,7 +13,7 @@ Body:    a fixed layout, so staff always find things in the same place. Empty pa
 import re
 from dataclasses import dataclass, replace
 
-from engine.rules import TICKET_MINUTES, TICKET_NAMES, TICKET_SHORT_NAMES, TicketType
+from engine.rules import RULE_SET, TICKET_NAMES, TICKET_SHORT_NAMES, TicketType, ticket_minutes
 from engine.text import format_time
 from graph.model import CATEGORY_CONFLICT, CalendarEvent
 from graph.richtext import clean_notes, is_table_row, same_text
@@ -40,11 +40,12 @@ class BookingInfo:
     status: str = "confirmed"
     contact: str = ""
     notes: str = ""
+    rule_set: int = RULE_SET  # the rules the booking was sold under (a 1 h CHE before v0.9)
 
     @property
     def end(self) -> int:
         """When the stay ends, in minutes since midnight."""
-        return self.start + TICKET_MINUTES[self.ticket_type]
+        return self.start + ticket_minutes(self.ticket_type, self.rule_set)
 
     @property
     def people(self) -> int:

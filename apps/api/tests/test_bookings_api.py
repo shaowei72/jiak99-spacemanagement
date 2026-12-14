@@ -47,7 +47,7 @@ def test_check_matches_the_engine(client: TestClient, database: Database) -> Non
     late = client.get("/api/enquiries/check", params=enquiry("20:30", "CLASSIC", 8)).json()
     assert late["verdict"] == "NOT_POSSIBLE"  # SPEC T5
     first = late["alternatives"][0]
-    assert (first["start"], first["type"], first["verdict"]) == ("20:00", "CLASSIC", "ACCEPT_GOOD")
+    assert (first["start"], first["type"], first["verdict"]) == ("19:30", "CLASSIC", "ACCEPT_GOOD")
     # Checking stores nothing (no hold state).
     assert count(database, models.Booking) == 0
 

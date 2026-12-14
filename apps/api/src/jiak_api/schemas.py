@@ -241,6 +241,7 @@ class BookingOut(ApiModel):
     created_at: datetime
     customer: CustomerOut
     sessions: list[SessionOut]
+    rule_set: int = Field(description="Rules it was sold under: 1 = before SPEC v0.9, 2 = v0.9")
 
     @classmethod
     def from_row(cls, row: models.Booking) -> "BookingOut":
@@ -264,6 +265,7 @@ class BookingOut(ApiModel):
                 company=customer.company,
             ),
             sessions=[SessionOut.from_row(s) for s in row.sessions],
+            rule_set=row.rule_set,
         )
 
 

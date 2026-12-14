@@ -12,8 +12,8 @@ def test_cli_prints_verdict_reason_and_options(capsys: pytest.CaptureFixture[str
     main(["2026-12-01", "20:30", "classic", "8", "--today", "2026-12-01", "--empty-day"])
     out = capsys.readouterr().out
     assert "Verdict: NOT_POSSIBLE" in out
-    assert "A 1 h CHE from 20:30 would end after the 21:00 close." in out
-    assert "1. ACCEPT_GOOD   2026-12-01 20:00 · CHE  Start 20:00 instead of 20:30" in out
+    assert "A 1.5 h CHE from 20:30 would end after the 21:00 close." in out
+    assert "1. ACCEPT_GOOD   2026-12-01 19:30 · CHE  Start 19:30 instead of 20:30" in out
 
 
 def test_cli_sales_board(capsys: pytest.CaptureFixture[str]) -> None:
@@ -125,10 +125,10 @@ def test_cli_operations_board_blackouts_and_closed_days(
 def test_cli_operations_board_with_an_overfull_day_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # Three Classic groups at 10:00 all need zone A within one hour: one too many.
-    three_groups = ", ".join(['{"start": "10:00", "type": "CLASSIC", "adults": 2}'] * 3)
+    # Four Classic groups at 10:00 all need zone A within 1.5 h: one too many.
+    four_groups = ", ".join(['{"start": "10:00", "type": "CLASSIC", "adults": 2}'] * 4)
     day_file = tmp_path / "days.json"
-    day_file.write_text(f'{{"2026-12-01": [{three_groups}]}}', encoding="utf-8")
+    day_file.write_text(f'{{"2026-12-01": [{four_groups}]}}', encoding="utf-8")
     main(["2026-12-01", "15:00", "CLASSIC", "4", "--day", str(day_file), "--today", "2026-12-01"])
     assert "The groups in the day file don't all fit." in capsys.readouterr().out
 
@@ -185,6 +185,17 @@ def test_day_file_routes_are_read_in_capitals(tmp_path: Path) -> None:
     assert (first.route, second.route) == ("ABDC", None)
 
 
+def test_day_file_may_hold_a_booking_made_before_v09(tmp_path: Path) -> None:
+    day_file = tmp_path / "days.json"
+    day_file.write_text(
+        '{"2026-12-01": [{"start": "20:00", "type": "CHE", "adults": 4, "route": "ab",'
+        ' "pinned": true, "ruleSet": 1}]}',
+        encoding="utf-8",
+    )
+    [old] = load_days(day_file)["2026-12-01"].sessions
+    assert (old.rule_set, old.minutes, old.route) == (1, 60, "AB")
+
+
 @pytest.mark.parametrize(
     ("session", "message"),
     [
@@ -194,6 +205,14 @@ def test_day_file_routes_are_read_in_capitals(tmp_path: Path) -> None:
         ),
         ('{"start": "10:00", "type": "PHE", "adults": 4, "route": "ABCE"}', "ABCE is not a route"),
         ('{"start": "10:00", "type": "PHE"}', "session 1: give it 'adults' or 'children'"),
+        (
+            '{"start": "10:00", "type": "CHE", "adults": 4, "route": "AB"}',
+            "AB is not a route a CHE",  # a 1 h route needs "ruleSet": 1
+        ),
+        (
+            '{"start": "10:00", "type": "CHE", "adults": 4, "ruleSet": 3}',
+            "'ruleSet' is 1 (before v0.9) or 2 (the current rules)",
+        ),
     ],
 )
 def test_cli_refuses_a_bad_session_in_the_day_file(

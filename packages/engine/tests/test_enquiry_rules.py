@@ -51,8 +51,9 @@ def test_unknown_ticket_type_is_not_possible() -> None:
     ("ticket_type", "route"),
     [
         ("PREMIUM", "ABC"),  # a zone missing
-        ("CLASSIC", "BD"),  # every Classic visits A
-        ("CLASSIC_CT", "ABC"),  # Classic + CT always visits D
+        ("CLASSIC", "BDD"),  # every Classic visits A
+        ("CLASSIC", "AD"),  # a 1 h route from before v0.9
+        ("CLASSIC_CT", "ABD"),  # Classic + CT has no Sandart (D) since v0.9
         ("TINGKAT", "A"),  # Tingkat is never in A
         ("PREMIUM", "ABCE"),  # no zone E
     ],
@@ -104,7 +105,7 @@ def test_blackout_blocks_overlapping_requests_only() -> None:
 
 def test_ending_after_close_names_the_length() -> None:
     assert check(schedule(), enquiry("20:30", "CLASSIC", 4)) == (
-        "A 1 h CHE from 20:30 would end after the 21:00 close."
+        "A 1.5 h CHE from 20:30 would end after the 21:00 close."
     )
     assert check(schedule(), enquiry("19:30", "PREMIUM", 4)) == (
         "A 2 h PHE from 19:30 would end after the 21:00 close."
@@ -125,10 +126,10 @@ def test_a_session_that_cannot_be_scheduled_makes_the_day_infeasible(broken: Ses
 
 
 def test_day_with_clashing_pins_still_explains_itself() -> None:
-    day = schedule(pinned("10:00", "CLASSIC", "AD"), pinned("10:00", "PREMIUM", "ABCD"))
+    day = schedule(pinned("10:00", "CLASSIC", "ADB"), pinned("10:00", "PREMIUM", "ABCD"))
     result = check_enquiry(day, DEFAULTS, enquiry("10:00", "CLASSIC", 4), today=TODAY)
     assert result.verdict == "NOT_POSSIBLE"
-    assert result.reason == "No order of zones fits 10:00–11:00 around the other groups."
+    assert result.reason == "No order of zones fits 10:00–11:30 around the other groups."
 
 
 # --- one group per zone slot ----------------------------------------------------------------
@@ -188,35 +189,34 @@ def test_needed_zones_that_are_full_are_named() -> None:
 
 
 def test_split_group_short_of_a_needed_zone() -> None:
-    reason = check(schedule(), enquiry("10:00", "CLASSIC", 61))
+    reason = check(schedule(), enquiry("10:00", "CLASSIC", 91))
     assert reason == (
-        "Group of 61 at 10:00 · CHE needs 3 groups (21 + 20 + 20), "
-        "but Zone A has room for only 2 groups in 10:00–11:00. "
+        "Group of 91 at 10:00 · CHE needs 4 groups (23 + 23 + 23 + 22), "
+        "but Zone A has room for only 3 groups in 10:00–11:30. "
         "Try booking part of the group at another time."
     )
 
 
 def test_no_route_fits_although_no_zone_is_full() -> None:
-    # Every zone is taken at 10:00 and free at 10:30: a Classic at 10:00 has no order that works.
+    # Every zone is taken at 10:00 and free later: a Classic at 10:00 has no order that works.
     day = schedule(
-        pinned("09:30", "CLASSIC", "DA"),
+        pinned("09:30", "CLASSIC", "DAB"),
         pinned("10:00", "TINGKAT", "B"),
         pinned("10:00", "TINGKAT", "C"),
         pinned("10:00", "TINGKAT", "D"),
     )
     assert check(day, enquiry("10:00", "CLASSIC", 4)) == (
-        "No order of zones fits 10:00–11:00 around the other groups."
+        "No order of zones fits 10:00–11:30 around the other groups."
     )
 
 
 def test_groups_that_could_move_are_not_blamed() -> None:
-    """The current plan puts both groups in A at 09:30 and 10:00, but the CHE+CT group could
-    visit A at 10:30 instead. So A is not "in use 09:30–10:30"; only the CHE group must be in
-    A then, which leaves room for one more group, not two."""
+    """Both groups visit A once between 09:30 and 11:00, but the app could still move either
+    visit. So no A slot is "in use"; the two groups leave room for one more group, not two."""
     day = schedule(session("09:30", "CLASSIC", 10), session("09:30", "CLASSIC_CT", 10))
     assert check(day, enquiry("09:30", "CLASSIC", 40)) == (
         "Group of 40 at 09:30 · CHE needs 2 groups (20 + 20), "
-        "but Zone A has room for only 1 group in 09:30–10:30. "
+        "but Zone A has room for only 1 group in 09:30–11:00. "
         "Try booking part of the group at another time."
     )
 
@@ -252,7 +252,7 @@ def test_reason_on_a_day_that_does_not_fit_as_it_is() -> None:
         blackouts=(Blackout(t("09:00"), t("09:30")),),
     )
     assert check({TODAY: day}, enquiry("12:00", "CLASSIC", 4)) == (
-        "No order of zones fits 12:00–13:00 around the other groups."
+        "No order of zones fits 12:00–13:30 around the other groups."
     )
 
 
@@ -280,11 +280,11 @@ def test_tingkat_is_ignored_when_judging_waste() -> None:
         pinned("19:00", "PREMIUM", "ABCD"),
         pinned("19:00", "PREMIUM", "BCDA"),
         pinned("19:00", "PREMIUM", "CDAB"),
-        pinned("19:00", "CLASSIC", "DA"),
+        pinned("19:00", "CLASSIC", "DAB"),
     )
     plan = assign(day[TODAY].sessions, DEFAULTS)
     assert plan.ok
-    assert plan.dead_minutes == 60
+    assert plan.dead_minutes == 30  # C 20:30–21:00
 
 
 # --- ranking --------------------------------------------------------------------------------
@@ -323,15 +323,15 @@ def test_alternatives_never_suggest_a_downgrade(start: str, ticket_type: TicketT
 
 
 def test_tingkat_request_can_be_offered_an_upgrade() -> None:
-    """B, C and D are full at 10:00 but A is free all morning, and from 10:30 B is free again."""
+    """B, C and D are full at 09:00 but A is free, and from 09:30 they are free again."""
     day = schedule(
-        pinned("10:00", "TINGKAT", "B"),
-        pinned("10:00", "TINGKAT", "C"),
-        pinned("10:00", "TINGKAT", "D"),
+        pinned("09:00", "TINGKAT", "B"),
+        pinned("09:00", "TINGKAT", "C"),
+        pinned("09:00", "TINGKAT", "D"),
     )
-    result = check_enquiry(day, DEFAULTS, enquiry("10:00", "TINGKAT", 4), today=TODAY)
+    result = check_enquiry(day, DEFAULTS, enquiry("09:00", "TINGKAT", 4), today=TODAY)
     assert result.verdict == "NOT_POSSIBLE"
-    assert (t("10:00"), "CLASSIC") in [(a.start, a.ticket_type) for a in result.alternatives]
+    assert (t("09:00"), "CLASSIC") in [(a.start, a.ticket_type) for a in result.alternatives]
 
 
 def test_prices_break_ties_towards_higher_revenue() -> None:

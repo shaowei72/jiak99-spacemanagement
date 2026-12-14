@@ -45,7 +45,9 @@ from engine.evaluate import group_sizes, new_floating_sessions
 from engine.rules import (
     CLOSE,
     GRID,
+    OLD_RULE_SET,
     OPEN,
+    RULE_SET,
     TICKET_SHORT_NAMES,
     TICKET_TYPES,
     ZONES,
@@ -96,7 +98,10 @@ def load_days(path: Path) -> dict[str, DayState]:
 def parse_day(date: str, value: list[dict[str, Any]] | dict[str, Any]) -> DayState:
     """One date from a day file: a list of sessions, or {"sessions", "closed", "blackouts"}.
 
-    Raises DayFileError for a session without people or with a route its ticket can't take.
+    A session may say `"ruleSet": 1` for a booking made before SPEC v0.9 (a 1 h CHE); without
+    it, the current rules apply.
+    Raises DayFileError for a session without people, an unknown rule set, or a route its ticket
+    can't take.
     """
     details: dict[str, Any] = {"sessions": value} if isinstance(value, list) else value
     sessions: list[Session] = []
@@ -110,10 +115,18 @@ def parse_day(date: str, value: list[dict[str, Any]] | dict[str, Any]) -> DaySta
             children=int(entry.get("children", 0)),
             route=parse_route(entry.get("route")),
             pinned=bool(entry.get("pinned", False)),
+            rule_set=int(entry.get("ruleSet", RULE_SET)),
         )
         if session.headcount < 1:
             raise DayFileError(f"{date} session {number}: give it 'adults' or 'children'.")
-        if session.route is not None and not is_valid_route(session.ticket_type, session.route):
+        if session.rule_set not in (OLD_RULE_SET, RULE_SET):
+            raise DayFileError(
+                f"{date} session {number}: 'ruleSet' is {OLD_RULE_SET} (before v0.9) "
+                f"or {RULE_SET} (the current rules)."
+            )
+        if session.route is not None and not is_valid_route(
+            session.ticket_type, session.route, session.rule_set
+        ):
             short_name = TICKET_SHORT_NAMES[session.ticket_type]
             raise DayFileError(
                 f"{date} session {number}: {session.route} is not a route "

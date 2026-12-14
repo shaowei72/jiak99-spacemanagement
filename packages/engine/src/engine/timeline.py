@@ -125,12 +125,19 @@ def cells_of(mask: int) -> list[tuple[str, int]]:
 
 
 def route_visits(start: int, ticket_type: TicketType, route: str) -> tuple[Visit, ...]:
-    """The visits of a group starting at `start`, one per zone letter, back to back."""
-    visits = []
+    """The visits of a group starting at `start`, one per zone letter, back to back.
+
+    Letters in a row for one zone are one visit: 'ADD' from 09:00 is A 09:00–09:30, then
+    D 09:30–10:30. 'DAD' is three visits: D, A, then D again.
+    """
+    visits: list[Visit] = []
     time = start
     for zone_id in route:
         end = time + visit_minutes(ticket_type, zone_id)
-        visits.append(Visit(zone_id, time, end))
+        if visits and visits[-1].zone_id == zone_id:
+            visits[-1] = Visit(zone_id, visits[-1].start, end)  # still in the same zone
+        else:
+            visits.append(Visit(zone_id, time, end))
         time = end
     return tuple(visits)
 
@@ -142,14 +149,18 @@ def reset_minutes(settings: Settings) -> int:
 
 @cache
 def footprint(start: int, ticket_type: TicketType, route: str, reset: int) -> Footprint:
-    """The slots a route takes, with `reset` minutes of turnaround after each visit."""
+    """The slots a route takes, with `reset` minutes of turnaround after each visit.
+
+    A group's reset time never covers its own visits: in 'DAD' with a long turnaround, the reset
+    after the first D visit stops where the group comes back to D.
+    """
     visits = 0
     resets = 0
     for visit in route_visits(start, ticket_type, route):
         visits |= slot_mask(visit.zone_id, visit.start, visit.end)
         if reset > 0:
             resets |= slot_mask(visit.zone_id, visit.end, min(CLOSE, visit.end + reset))
-    return Footprint(visits, resets)
+    return Footprint(visits, resets & ~visits)
 
 
 def fits(place: Footprint, visits: int, taken: int) -> bool:

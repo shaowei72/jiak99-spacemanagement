@@ -39,7 +39,7 @@ Dependencies only point inward: the engine knows nothing about the others, so it
 
 | Part | What it is | Key modules | Rules |
 |---|---|---|---|
-| **`packages/engine`** | The brain: can this group fit, which route through zones A–D, what's wasted, what to offer instead | `model` (data types), `rules` (tickets, zone sets), `assign` (route planner), `evaluate` / `enquiry` (the check), `alternatives`, `availability`, `metrics`, `timeline` | Standard library only, no I/O, no `datetime` (minutes + `YYYY-MM-DD` strings), `mypy --strict`, 100% test coverage |
+| **`packages/engine`** | The brain: can this group fit, which route through zones A–D, what's wasted, what to offer instead | `model` (data types), `rules` (tickets, zone patterns, rule sets for bookings made under earlier rules), `assign` (route planner), `evaluate` / `enquiry` (the check), `alternatives`, `availability`, `metrics`, `timeline` | Standard library only, no I/O, no `datetime` (minutes + `YYYY-MM-DD` strings), `mypy --strict`, 100% test coverage |
 | **`packages/graph`** | Everything about calendar events, without a database | `model` (`CalendarEvent`), `gateway` (the `GraphGateway` protocol), `fake` (in-memory calendar), `real` (Microsoft Graph over HTTPS, used when `GRAPH_MODE=real`), `format` (subject, body, notes, the "Before the app" divider), `richtext` (plain text as HTML: notes on the booking page and event bodies in Outlook, rows pasted from Excel as a table), `template` (hand-typed `[PHE] 11:00 · 10A · Tan`), `oldstyle` + `ics` + `takeover` + `sheet` + `carryover` (one-off take-over; `carryover` copies corrections from an earlier review sheet into a fresh one), `anonymise` | Depends on the engine only; 100% coverage. Uses `httpx` for the real gateway |
 | **`apps/api`** | The application: web pages, API, database, Outlook jobs, admin commands | see the next table | FastAPI + Jinja2/HTMX pages, SQLAlchemy 2 + Alembic |
 | **`apps/cli`** | Try the engine from a terminal | `check` (one enquiry), `scenarios` (the scenario week) | Uses the engine only |
@@ -81,8 +81,9 @@ write anything still waiting ─▶ read today … +6 months from Outlook
 
 ## Data (main tables)
 
-- **Bookings:** `customers`, `bookings` (with the link to the Outlook event), `sessions` (one per sub-group, holding
-  the route), `day_settings` (closed days, blackouts, lock), `app_settings`, `audit_log`.
+- **Bookings:** `customers`, `bookings` (with the link to the Outlook event, and `rule_set`: the ticket rules it was
+  sold under, 1 = before SPEC v0.9), `sessions` (one per sub-group, holding the route; the engine copies the
+  booking's rule set onto each, in `schedule`), `day_settings` (closed days, blackouts, lock), `app_settings`, `audit_log`.
 - **Take-over history:** `past_bookings`.
 - **Outlook link state:** `outlook_state` (incl. "paused after restore"), `outlook_pending` (dates waiting),
   `outlook_flags` (marked hand-typed entries).
